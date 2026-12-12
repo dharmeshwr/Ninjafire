@@ -18,6 +18,10 @@ export default function Page() {
         <a href="/playground/sstv" className="hover:underline">
           4. SSTV
         </a>
+        <br />
+        <a href="/playground/liquid-glass" className="hover:underline">
+          5. Liquid Glass
+        </a>
       </p>
     </div>
   );
