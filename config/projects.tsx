@@ -15,7 +15,7 @@ const ShiftDescription = () => (
     mechanics, I built a Desktop File Manager using <code>Electron</code> for
     the backend and <code className="font-mono text-green-600">React</code> for
     the frontend. The interface features a{" "}
-    <code className="italic text-purple-600">sidebar</code> with two views: a{" "}
+    <code className="text-purple-600">sidebar</code> with two views: a{" "}
     <code>Places view</code> displaying common folders like{" "}
     <code>Downloads, Pictures, Documents</code>, and a{" "}
     <code>Directory Tree</code>, inspired by VS Code, for deep folder

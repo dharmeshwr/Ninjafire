@@ -7,12 +7,12 @@ import Stocks from "./stock";
 export default async function Section() {
   return (
     <div className="select-none">
-      <Balancer className="main-heading m-0 p-0 py-3 text-center font-gloucester min-[600px]:whitespace-nowrap">
+      <Balancer className="ink main-heading m-0 p-0 py-3 text-center font-gloucester min-[600px]:whitespace-nowrap">
         A NEW FORCE EMERGES FROM THE SHADOWS
       </Balancer>
 
       <div className="grid grid-cols-1 font-slab text-lg min-[800px]:grid-cols-4 min-[1550px]:grid-cols-3 min-[1550px]:text-xl">
-        <div className="col-span-1 grid grid-cols-1 max-[800px]:space-y-6 min-[800px]:col-span-4 min-[800px]:grid-cols-2 min-[1550px]:col-span-1 min-[1550px]:grid-cols-1 min-[1550px]:pr-2 [@media_(min-width:800px)_and_(max-width:1550px)]:pb-4">
+        <div className="ink col-span-1 grid grid-cols-1 max-[800px]:space-y-6 min-[800px]:col-span-4 min-[800px]:grid-cols-2 min-[1550px]:col-span-1 min-[1550px]:grid-cols-1 min-[1550px]:pr-2 [@media_(min-width:800px)_and_(max-width:1550px)]:pb-4">
           <div className="text-justify [@media_(min-width:800px)_and_(max-width:1550px)]:pr-7">
             <p className="mb-1 hidden text-center font-gloucester text-3xl uppercase [@media_(min-width:800px)_and_(max-width:1550px)]:block">
               about him
@@ -33,13 +33,14 @@ export default async function Section() {
               His tech stack
             </p>
             He builds beautiful, unique and fast websites using
-            <i className="mx-1">ReactJS</i> and<i className="mx-1">NextJS</i>,
-            can creates solid backend system using various pattern with
-            <i className="mx-1">ExpressJS</i>, can puts everything online using{" "}
-            <i className="mx-1">AWS </i> or any hosting platform, and can even
-            make desktop apps that work on Windows, Mac, and Linux with{" "}
-            <i className="mx-1">ElectronJS</i>. Pretty much anything he builds
-            ends up looking and working super clean and professional.
+            <span className="mx-1">ReactJS</span> and
+            <span className="mx-1">NextJS</span>, can creates solid backend
+            system using various pattern with
+            <span className="mx-1">ExpressJS</span>, can puts everything online
+            using <span className="mx-1">AWS </span> or any hosting platform,
+            and can even make desktop apps that work on Windows, Mac, and Linux
+            with <span className="mx-1">ElectronJS</span>. Pretty much anything
+            he builds ends up looking and working super clean and professional.
           </div>
           <div className="hidden text-justify min-[1550px]:block [@media_(min-width:800px)_and_(max-width:1200px)]:pl-2">
             <p className="mb-1 text-center font-gloucester text-3xl uppercase">
@@ -56,7 +57,7 @@ export default async function Section() {
           <BackgroundMusic />
         </div>
 
-        <div className="col-span-1 space-y-10 pl-2 min-[800px]:col-span-2 min-[1550px]:col-span-1">
+        <div className="ink col-span-1 space-y-10 pl-2 min-[800px]:col-span-2 min-[1550px]:col-span-1">
           <Stocks />
           <div>
             <Balancer className="sec-heading block font-gloucester mix-blend-multiply">
@@ -64,9 +65,9 @@ export default async function Section() {
             </Balancer>
             <div className="mt-2 text-justify">
               In past, Dharmesh worked as a
-              <i className="mr-1"> software developer </i>
+              <span className="mr-1"> software developer </span>
               at
-              <i className="mr-1"> Yoglabs AI Research Foundation. </i>
+              <span className="mr-1"> Yoglabs AI Research Foundation. </span>
               He build a smart AI system that keeps track of how well students
               are doing, something that could totally change the way companies
               hire people in the future.

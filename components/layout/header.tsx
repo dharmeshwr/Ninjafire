@@ -10,7 +10,7 @@ export default async function Header() {
   const date = format(new Date(), "EEEE, MMM dd, yyyy");
 
   return (
-    <div className="select-none pt-8">
+    <div className="ink select-none pt-8">
       <div className="flex w-full items-center justify-between px-6">
         <div className="flex flex-col items-center justify-center text-center font-slab max-[1200px]:hidden">
           <span className="block whitespace-nowrap">

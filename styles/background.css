@@ -10,56 +10,33 @@ body {
   position: relative;
 }
 
-.overlays {
+/* Dark surface under the paper, so its edges stand out */
+html:has(.sheet) {
+  background: #1b130d;
+}
+
+/* Torn ends stay put, only the seamless middle repeats as the page grows */
+.sheet {
   @apply mx-auto;
   max-width: 1900px;
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: -5;
-  filter: sepia(0.5) contrast(1.05) brightness(0.97);
+  background:
+    url("/background/page-top.webp") no-repeat center top,
+    url("/background/page-bottom.webp") no-repeat center bottom,
+    url("/background/page-body.webp") repeat-y center top;
+  background-size: max(100%, 1100px) auto;
+  /* Keep the middle out of the gaps around the paper's top and bottom edges */
+  padding-block: clamp(49px, 4.4vw, 84px);
+  background-clip: border-box, border-box, content-box;
 }
 
-.overlays::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -10;
-}
-
-.overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: overlay;
-  z-index: -4;
-}
-
-.paper {
-  background: url("/background/paper.jpg") repeat;
-  background-size: 600px;
-  opacity: 1;
-  background-attachment: scroll;
-}
-
-.halftone {
-  background: url("/background/halftone.jpg") repeat;
-  background-size: 1700px;
-  opacity: 0.5;
-  filter: brightness(0.4) contrast(2);
-}
-
-.distress {
-  background: url("/background/distress.jpg") repeat;
-  background-size: 1300px;
-  opacity: 0.11;
-  filter: contrast(2);
-}
-
-.paper-border {
-  background: url("/background/border.jpg") no-repeat center top / cover;
-  opacity: 1;
-  filter: contrast(1) brightness(0.8);
+/* Warm, slightly thin ink. No text-shadow: even a small one slows scrolling */
+.ink,
+.ink-each > * {
+  color: rgb(38 22 10 / 0.86);
 }
 
 .ghostink {
@@ -78,6 +55,24 @@ body {
 .main-heading {
   font-size: clamp(2.5rem, 7vw, 8.5rem);
   line-height: clamp(2.5rem, 7vw, 8.5rem);
+}
+
+/* Paper-coloured specks where the ink of the headings did not fully take */
+.font-gloucester {
+  position: relative;
+}
+
+/* The specks need a box around the whole link, even when it wraps */
+a.font-gloucester {
+  display: inline-block;
+}
+
+.font-gloucester::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/background/headline-flecks.webp") 0 0 / 400px;
 }
 
 .sec-heading {

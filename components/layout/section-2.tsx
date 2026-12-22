@@ -13,7 +13,7 @@ import { Riddle } from "./riddle";
 export default function Section() {
   return (
     <div className="grid grid-cols-1 py-4 font-slab text-lg min-[1200px]:grid-cols-3 min-[1550px]:text-xl">
-      <div className="col-span-2 space-y-5">
+      <div className="ink-each col-span-2 space-y-5">
         <span className="sec-heading block font-gloucester">
           {" "}
           HIS EXTRAORDINARY CREATIONS{" "}
@@ -47,7 +47,7 @@ export default function Section() {
               (crop, pixelate). He made this project in collobration with one of
               his basement dweller friend
               <a
-                href={"https://tarnished.lol"}
+                href={"https://tarnished.fyi"}
                 target="_blank"
                 className="mx-1 inline-flex cursor-pointer break-words font-bold hover:underline"
               >
@@ -214,12 +214,12 @@ export default function Section() {
 
       <div className="col-span-1 border-black pl-2 max-[1200px]:mt-6 min-[1200px]:border-l">
         <div>
-          <span className="sec-heading block font-gloucester">
+          <span className="ink sec-heading block font-gloucester">
             {" "}
             HIS GENERATIVE ARTS{" "}
           </span>
           <div className="relative">
-            <div className="mb-2">
+            <div className="ink mb-2">
               The man takes great joy in making procedural generation, here are
               some of his best fabrications.
             </div>

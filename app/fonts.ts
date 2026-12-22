@@ -8,11 +8,6 @@ export const fontSerif = localFont({
       weight: "400",
       style: "normal",
     },
-    {
-      path: "../public/fonts/baskerville-italic.ttf",
-      weight: "400",
-      style: "italic",
-    },
   ],
   variable: "--font-serif",
 });
@@ -26,7 +21,7 @@ export const fontMono = FontMono({
 export const fontSlab = localFont({
   src: [
     {
-      path: "../public/fonts/slab.ttf",
+      path: "../public/fonts/OldNewspaperTypes-ink.woff2",
       weight: "400",
       style: "normal",
     },
@@ -37,7 +32,7 @@ export const fontSlab = localFont({
 export const fontGloucester = localFont({
   src: [
     {
-      path: "../public/fonts/Gloucester-Font.ttf",
+      path: "../public/fonts/Gloucester-Font-ink.woff2",
       weight: "400",
       style: "normal",
     },
@@ -48,7 +43,7 @@ export const fontGloucester = localFont({
 export const fontOldEnglish = localFont({
   src: [
     {
-      path: "../public/fonts/piston.ttf",
+      path: "../public/fonts/piston-ink.woff2",
       weight: "400",
       style: "normal",
     },
@@ -70,7 +65,7 @@ export const fontSchwachsinn = localFont({
 export const fontYorktown = localFont({
   src: [
     {
-      path: "../public/fonts/Yorktown.ttf",
+      path: "../public/fonts/Yorktown-ink.woff2",
       weight: "400",
       style: "normal",
     },

@@ -81,7 +81,7 @@ const components = {
     />
   ),
   em: (props: ComponentPropsWithoutRef<"em">) => (
-    <em style={{ fontWeight: 500 }} {...props} />
+    <em style={{ fontWeight: 500, fontStyle: "normal" }} {...props} />
   ),
   strong: (props: ComponentPropsWithoutRef<"strong">) => (
     <strong style={{ fontWeight: 500 }} {...props} />
