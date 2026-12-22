@@ -32,9 +32,10 @@ export function playIntro(page: HTMLElement) {
   const at = (x: number, y: number, turn: number, scale = 0.5) =>
     `translate(${x * width}px, ${y * view}px) rotate(${turn}deg) scale(${scale})`;
 
-  // Hides the page below a height on screen
+  // Hides the page below a height on screen. Measured from the top only, because the
+  // page can still grow while late content comes in
   const cut = (y: number) =>
-    `inset(${top}px 0 ${page.offsetHeight - top - y}px 0)`;
+    `polygon(0 ${top}px, 100% ${top}px, 100% ${top + y}px, 0 ${top + y}px)`;
 
   const unroll = {
     duration: 1000,
@@ -63,7 +64,7 @@ export function playIntro(page: HTMLElement) {
       ],
       { ...unroll, fill: "forwards" },
     ),
-    page.animate([{ clipPath: cut(-1) }, { clipPath: cut(end) }], {
+    page.animate([{ clipPath: cut(0) }, { clipPath: cut(end) }], {
       ...unroll,
       fill: "both",
     }),
