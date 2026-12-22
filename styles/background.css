@@ -31,7 +31,6 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  will-change: opacity, transform;
   mix-blend-mode: overlay;
   z-index: -4;
 }

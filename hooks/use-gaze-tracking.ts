@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 const P_MIN = -15;
 const P_MAX = 15;
-const STEP = 2.5;
-const SIZE = 594;
+const STEP = 7.5;
 
 function quantizeToGrid(val: number): number {
   const raw = P_MIN + ((val + 1) * (P_MAX - P_MIN)) / 2;
@@ -16,7 +15,7 @@ function gridToFilename(px: number, py: number): string {
     const fixed = Math.abs(val) < 1e-9 ? "0.0" : val.toFixed(1);
     return fixed.replace("-", "m").replace(".", "p");
   };
-  return `gaze_px${sanitize(px)}_py${sanitize(py)}_${SIZE}.webp`;
+  return `gaze_px${sanitize(px)}_py${sanitize(py)}`;
 }
 
 export function useGazeTracking(basePath: string = "/faces/") {
@@ -35,16 +34,8 @@ export function useGazeTracking(basePath: string = "/faces/") {
       const clampedX = Math.max(-1, Math.min(1, nx));
       const clampedY = Math.max(-1, Math.min(1, ny));
 
-      let px = quantizeToGrid(clampedX);
-      let py = quantizeToGrid(clampedY);
-
-      if (px > 0 && px <= 15) px = 7.5;
-      else if (px < 0 && px >= -15) px = -7.5;
-      else if (px === 0) px = 0;
-
-      if (py > 0 && py <= 15) py = 7.5;
-      else if (py < 0 && py >= -15) py = -7.5;
-      else if (py === 0) py = 0;
+      const px = quantizeToGrid(clampedX);
+      const py = quantizeToGrid(clampedY);
 
       const filename = gridToFilename(px, py);
       const imagePath = `${basePath}${filename}`;
