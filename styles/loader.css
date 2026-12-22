@@ -1,3 +1,19 @@
+/* In CSS, so the tea also shows while the scripts are still loading */
+.tea-if-slow {
+  animation: tea-in 300ms 1s both;
+}
+
+/* Not a transition: next-themes turns those off while the page starts up */
+.tea-done {
+  animation: tea-in 500ms reverse both;
+}
+
+@keyframes tea-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .loader {
   width: 100px;
   height: 80px;
