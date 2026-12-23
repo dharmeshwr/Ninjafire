@@ -17,7 +17,8 @@ export function VideoPaper({ href, src }) {
       <Link href={href}>
         <video
           ref={videoRef}
-          src={src}
+          // iPhones show nothing before play, unless asked for a point in time
+          src={`${src}#t=0.001`}
           muted={true}
           loop
           playsInline

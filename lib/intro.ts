@@ -13,7 +13,10 @@ export function playIntro(page: HTMLElement) {
   const view = window.innerHeight;
   const { left, width } = sheet.getBoundingClientRect();
 
+  // Two elements, one animation each: the roll moves down the page, the paper in it is
+  // thrown. iPhones can drop one of two transform animations on the same element
   const roll = document.createElement("div");
+  const paper = document.createElement("div");
   Object.assign(roll.style, {
     position: "fixed",
     zIndex: "40",
@@ -22,10 +25,14 @@ export function playIntro(page: HTMLElement) {
     top: `${-ROLL_SIZE / 2}px`,
     width: `${width}px`,
     height: `${ROLL_SIZE}px`,
+  });
+  Object.assign(paper.style, {
+    height: "100%",
     borderRadius: "10px / 50%",
     background: `linear-gradient(rgb(30 16 6 / 0.55), transparent 30%, rgb(255 250 235 / 0.25) 42%, transparent 58%, rgb(30 16 6 / 0.75)), url("/background/page-body.webp") center / 108% auto`,
     boxShadow: "0 14px 24px rgb(0 0 0 / 0.45)",
   });
+  roll.append(paper);
   document.body.append(roll);
   root.style.overflow = "hidden";
 
@@ -45,7 +52,7 @@ export function playIntro(page: HTMLElement) {
   const end = view + ROLL_SIZE;
 
   const animations = [
-    roll.animate(
+    paper.animate(
       [
         { transform: at(0.9, -0.4, 400), easing: "ease-in" },
         { transform: at(0.05, 0.65, 8), offset: 0.38, easing: "ease-out" },
@@ -75,7 +82,16 @@ export function playIntro(page: HTMLElement) {
     ),
   ];
 
+  // Wait for the first paint, or a slow phone misses the throw while it draws the page
+  animations.forEach((animation) => animation.pause());
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() =>
+      animations.forEach((animation) => animation.play()),
+    );
+  });
+
   const stop = () => {
+    cancelAnimationFrame(frame);
     animations.forEach((animation) => animation.cancel());
     roll.remove();
     root.style.overflow = "";
