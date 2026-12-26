@@ -1,0 +1,1007 @@
+/* Newspaper details, each one can be switched off: see config/press.ts */
+
+/* --- Typesetting --- */
+.story-inside {
+  display: none;
+}
+
+/* Only when it fits under the last line of a story: see pull-quote.tsx */
+.pull-quote {
+  display: none;
+  break-inside: avoid;
+  hyphens: manual;
+  text-wrap: balance;
+}
+
+.pull-quote[data-fits] {
+  display: block;
+}
+
+/* Creations only. Lines go between text and text, never next to a picture */
+@media (min-width: 800px) {
+  /* Three columns, the picture under the text of the first: see story.tsx */
+  html:not([data-off~="columns"]) .story-outside {
+    display: none;
+  }
+
+  html:not([data-off~="columns"]) .story-flow .lede {
+    position: relative;
+    columns: 3;
+    column-gap: 1.75rem;
+    column-fill: auto;
+  }
+
+  html:not([data-off~="columns"]) .story-inside {
+    display: block;
+    float: left;
+    width: 100%;
+    padding-top: 0.5rem;
+    shape-outside: border-box;
+  }
+
+  html:not([data-off~="columns"]) .story-inside figure {
+    float: none;
+    margin: 0 auto;
+  }
+
+  /* Keeps the next headline from moving up beside the picture */
+  .story-wrap {
+    display: flow-root;
+  }
+
+  /* A round picture on the left, then two columns, the first follows its curve.
+     story-wrap.tsx sets the height of the text and the size of the picture */
+  html:not([data-off~="columns"]) .story-wrap {
+    --text: 192px;
+    --dial: 192px;
+    --reach: calc(var(--dial) / 2 + 1.25rem);
+    position: relative;
+  }
+
+  html:not([data-off~="columns"]) .story-wrap figure {
+    float: none;
+    width: var(--dial);
+    max-width: none !important;
+    margin: 0;
+  }
+
+  /* The margins cut off the empty border around the dial in the file */
+  html:not([data-off~="columns"]) .story-wrap .shape-circle {
+    width: calc(var(--dial) * 1.213);
+    max-width: none;
+    height: calc(var(--dial) * 1.117);
+    margin: calc(var(--dial) * -0.078) 0 calc(var(--dial) * -0.035)
+      calc(var(--dial) * -0.104);
+  }
+
+  html:not([data-off~="columns"]) .story-wrap .lede {
+    position: absolute;
+    top: calc((var(--dial) - var(--text)) / 2);
+    left: calc(var(--dial) * 0.9);
+    right: 0;
+    height: var(--text);
+    columns: 2;
+    column-gap: 1.75rem;
+    column-fill: auto;
+  }
+
+  /* The part of the round picture that reaches into the first column */
+  html:not([data-off~="columns"]) .story-wrap .lede::before {
+    content: "";
+    float: left;
+    width: calc(var(--reach) - var(--dial) * 0.4);
+    height: var(--text);
+    shape-outside: circle(var(--reach) at calc(var(--dial) * -0.4) 50%);
+  }
+
+  html:not([data-off~="columns"]):not([data-off~="rules"]) .story-wrap .lede {
+    column-rule: 1px solid rgb(38 22 10 / 0.45);
+  }
+
+  /* column-rule would also draw one beside the picture */
+  html:not([data-off~="columns"]):not([data-off~="rules"])
+    .story-flow
+    .lede::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(66.667% + 1.75rem / 6);
+    border-left: 1px solid rgb(38 22 10 / 0.45);
+  }
+}
+
+/* Stacked on small screens, the text goes first and the picture below it */
+@media (max-width: 799.98px) {
+  .story {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .story > :not(.lede) {
+    order: 1;
+  }
+
+  .story figure {
+    margin: 0 auto;
+  }
+}
+
+html:not([data-off~="dropcaps"]) .drop-cap::first-letter {
+  float: left;
+  font-family: var(--font-gloucester);
+  font-size: 3.6em;
+  line-height: 0.7;
+  padding: 0.04em 0.08em 0 0;
+  /* Firefox ignores the line-height and would indent a third line */
+  margin-bottom: -0.25em;
+}
+
+html:not([data-off~="hyphens"]) :is(.ink, .ink-each) {
+  hyphens: auto;
+}
+
+/* With hyphens, even phone-wide columns can be justified */
+html:not([data-off~="hyphens"]) .story {
+  text-align: justify;
+}
+
+.font-gloucester,
+.deck-line,
+.lede a,
+[data-press="classifieds"] a,
+figcaption {
+  hyphens: manual;
+}
+
+.deck-line,
+figcaption {
+  text-wrap: balance;
+}
+
+.deck-line + .deck-line::before {
+  content: "";
+  display: block;
+  width: 5rem;
+  margin: 0.6rem auto 0.5rem;
+  border-top: 1px solid;
+}
+
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.ornament::before,
+.ornament::after {
+  content: "";
+  width: min(9rem, 30%);
+  border-top: 3px double;
+}
+
+.ornament span {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+/* --- Pictures --- */
+.figure-circle {
+  shape-outside: circle(130px at 130px 128px);
+}
+
+.halftone-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.18) 0.8px, transparent 1.3px) 0
+      0 / 4px 4px,
+    radial-gradient(circle, rgb(255 255 255 / 0.18) 0.8px, transparent 1.3px)
+      2px 2px / 4px 4px;
+}
+
+/* Real halftone for the videos: the contrast turns the sum of the video and the
+   soft dots into ink or paper, so the dots grow where the video is brighter */
+html:not([data-off~="halftone"]) .halftone-live {
+  filter: contrast(3.5) sepia(1);
+  opacity: 0.85;
+}
+
+html:not([data-off~="halftone"]) .halftone-live video {
+  filter: grayscale(1);
+}
+
+/* Not fully white in the middle, which keeps black areas solid */
+.halftone-live .halftone-screen {
+  opacity: 0.5;
+  background:
+    radial-gradient(circle, #ccc, transparent 2.2px) 0 0 / 4px 4px,
+    radial-gradient(circle, #ccc, transparent 2.2px) 2px 2px / 4px 4px,
+    #000;
+}
+
+/* The file holds four different edges in a 2x2 grid, one for each picture */
+html:not([data-off~="edges"]) .rough-edges {
+  -webkit-mask: url("/background/rough-edges.svg") 0 0 / 200% 200%;
+  mask: url("/background/rough-edges.svg") 0 0 / 200% 200%;
+}
+
+html:not([data-off~="edges"]) .rough-edges:nth-child(4n + 2) {
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+
+html:not([data-off~="edges"]) .rough-edges:nth-child(4n + 3) {
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+}
+
+html:not([data-off~="edges"]) .rough-edges:nth-child(4n) {
+  -webkit-mask-position: 100% 100%;
+  mask-position: 100% 100%;
+}
+
+/* Gramophone, in the units of its drawing: see gramophone.tsx */
+.gramophone-disc {
+  animation: spin 2s linear infinite;
+}
+
+.gramophone-horn {
+  transform-origin: 895px 920px;
+  animation: horn-tremble 0.4s ease-in-out infinite alternate;
+}
+
+/* Off the disc until the music starts */
+.gramophone-arm {
+  transform-origin: 895px 946px;
+  transform: rotate(11deg);
+  transition: transform 700ms;
+}
+
+.gramophone[aria-pressed="true"] .gramophone-arm {
+  transform: none;
+}
+
+.gramophone-notes path {
+  opacity: 0;
+}
+
+.gramophone-notes .drifting {
+  animation: note-drift 3.5s linear infinite backwards;
+}
+
+.gramophone[aria-pressed="false"] :is(.gramophone-disc, .gramophone-horn) {
+  animation-play-state: paused;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes horn-tremble {
+  from {
+    transform: rotate(-0.35deg);
+  }
+
+  to {
+    transform: rotate(0.35deg);
+  }
+}
+
+@keyframes note-drift {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  35% {
+    transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.25))
+      rotate(-14deg) scale(0.95);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.65))
+      rotate(12deg) scale(1.15);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(-10deg) scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gramophone-disc,
+  .gramophone-horn,
+  .gramophone-notes path {
+    animation: none !important;
+  }
+
+  .gramophone-arm {
+    transition: none;
+  }
+
+  .gramophone[aria-pressed="true"] .gramophone-notes path {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 0.4));
+  }
+}
+
+/* --- Paper --- */
+/* The shadow lies over the ads and the headline, so only its dark line needs a
+   gap. The negative sides cancel the padding of the page, to reach both edges */
+.crease {
+  position: relative;
+  z-index: 10;
+  height: 70px;
+  margin: 6px -1rem -9px;
+  pointer-events: none;
+  background: url("/background/crease.webp") center / 1900px 100%;
+}
+
+/* The half above the fold leans away from the light. Ends in the dark line of
+   the crease and reaches past the top of the page, which does not scroll there. */
+.crease::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 32px);
+  height: 9999px;
+  background: linear-gradient(
+    to top,
+    rgb(60 35 12 / 0.09),
+    rgb(60 35 12 / 0.035) 300px,
+    transparent 800px
+  );
+}
+
+/* Starts in the empty space beside a heading, and tea-cup.tsx moves it. The
+   grid columns start it inside the creations, away from the arts */
+.tea-ring,
+.tea-cup {
+  position: absolute;
+  grid-column: 1 / 3;
+  right: 1rem;
+  width: clamp(130px, 14.5vw, 240px);
+  aspect-ratio: 1;
+  border-radius: 50%; /* only the circle takes clicks */
+}
+
+@media (max-width: 599px) {
+  .tea-ring,
+  .tea-cup {
+    right: 0;
+    width: 96px;
+  }
+}
+
+.tea-cup {
+  z-index: 20;
+  cursor: grab;
+  touch-action: none; /* a finger on the cup drags it, not the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tea-cup[data-held] {
+  cursor: grabbing;
+}
+
+/* The china is narrower than its picture, and has to cover the ring */
+.tea-shadow,
+.tea-china,
+.tea-handle {
+  position: absolute;
+  inset: -12.5%;
+}
+
+.tea-shadow,
+.tea-china {
+  pointer-events: none;
+  transition:
+    transform 0.25s,
+    opacity 0.25s;
+}
+
+.tea-cup img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.tea-turns {
+  rotate: var(--turn);
+}
+
+/* One opacity for all of it, so overlapping shadows do not get darker */
+.tea-shadow {
+  opacity: 0.62;
+}
+
+/* Moved after it is turned, so it always falls away from the light. Twice, as
+   the handle is tall */
+.tea-shadow .tea-turns {
+  translate: 3% 3%;
+}
+
+.tea-shadow .tea-turns:last-child {
+  translate: 6.5% 6.5%;
+}
+
+.tea-china .tea-turns:first-child {
+  filter: brightness(var(--light));
+}
+
+/* The foam, takes its light and shade from the tea below */
+.tea-china {
+  isolation: isolate;
+}
+
+.tea-china .tea-turns:last-child {
+  mix-blend-mode: soft-light;
+}
+
+.tea-cup:hover .tea-china {
+  transform: translate(-0.8%, -0.8%) scale(1.02);
+}
+
+.tea-cup[data-held="cup"] .tea-china {
+  transform: translate(-3%, -3%) scale(1.12);
+}
+
+/* Further away and fainter while the cup is up */
+.tea-cup[data-held="cup"] .tea-shadow {
+  opacity: 0.31;
+  transform: translate(8%, 8%) scale(1.1);
+}
+
+/* What takes the pointer for the handle, a bit larger than it looks */
+.tea-handle {
+  clip-path: polygon(0 11%, 4% 0, 19% 0, 38% 18%, 19% 36%);
+}
+
+@media (pointer: coarse) {
+  .tea-handle {
+    clip-path: polygon(0 24%, 0 0, 28% 0, 45% 14%, 14% 43%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tea-shadow,
+  .tea-china {
+    transition: none;
+  }
+}
+
+/* The ink creeps out along the fibres. The mask is half see-through, so the
+   letters stay sharp inside their halo. No opacity, blend or z-index on the
+   ring itself: they would cut this off from the text below */
+.tea-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(2px) brightness(0.95);
+  backdrop-filter: blur(2px) brightness(0.95);
+  -webkit-mask: url("/background/tea-wet.webp") center / contain no-repeat;
+  mask: url("/background/tea-wet.webp") center / contain no-repeat;
+}
+
+/* Washes the ink out to brown. Lighten leaves the paper alone */
+.tea-fade {
+  position: absolute;
+  inset: 0;
+  background: url("/background/tea-fade.webp") center / contain no-repeat;
+  mix-blend-mode: lighten;
+}
+
+.tea-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/background/tea-ring.webp") center / contain no-repeat;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+}
+
+/* A cup is narrower at the foot than at the rim */
+.tea-ring::before,
+.tea-ring::after,
+.tea-fade {
+  inset: 8%;
+}
+
+/* Shows at once under the lifted cup, but fades away slowly */
+.tea-ring[data-stain="false"] {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 2s;
+}
+
+.tea-ring[data-stain="false"]::before,
+.tea-ring[data-stain="false"]::after,
+.tea-ring[data-stain="false"] .tea-fade {
+  opacity: 0;
+  transition: opacity 2s;
+}
+
+.stamp {
+  position: absolute;
+  top: 5.5rem;
+  right: 17%;
+  font-size: 1.6rem;
+  line-height: 1;
+  text-align: center;
+  transform: rotate(-11deg);
+  pointer-events: none;
+}
+
+/* Ink from a real press of the hand: rough edges and a corner that barely took */
+.stamp-ink {
+  padding: 0.35rem 0.7rem 0.2rem;
+  border: 3px double;
+  border-radius: 4px;
+  color: rgb(122 28 18 / 0.86);
+  filter: url("#stamp-rough");
+  -webkit-mask: url("/stamp/ink.webp") center / 100% 100%;
+  mask: url("/stamp/ink.webp") center / 100% 100%;
+  mix-blend-mode: multiply;
+}
+
+/* The mask already has its own specks */
+.stamp-ink::after {
+  content: none;
+}
+
+/* Comes down on the ink once the paper has unrolled: see edition-stamp.tsx.
+   The picture and the shadow it casts share one place, with the rubber right
+   over the ink, and only move differently */
+.stamp-tool {
+  --side: 1;
+  position: absolute;
+  z-index: 20;
+  top: 50%;
+  left: -17.5%;
+  width: 135%;
+  max-width: none;
+  translate: 0 -62.2%;
+  transform-origin: 50% 62%;
+}
+
+.stamp-shadow {
+  z-index: 19;
+  mix-blend-mode: multiply;
+}
+
+.stamp[data-state="waiting"] > * {
+  visibility: hidden;
+}
+
+.stamp[data-state="stamping"] .stamp-tool {
+  animation: stamp-tool 1.5s both;
+}
+
+.stamp[data-state="stamping"] .stamp-shadow {
+  animation-name: stamp-shadow;
+}
+
+/* Goes on wet and dark, then dries */
+.stamp[data-state="stamping"] .stamp-ink {
+  animation:
+    stamp-ink 1.5s both,
+    stamp-dry 4s both;
+}
+
+/* The paper takes the hit */
+main:has(.stamp[data-state="stamping"]) {
+  animation: stamp-hit 1.5s;
+}
+
+@keyframes stamp-tool {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--side) * 30%), -95%) scale(2.1);
+    filter: blur(4px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  36% {
+    transform: translate(calc(var(--side) * 7%), -22%) scale(1.28);
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  46% {
+    transform: none;
+  }
+  /* Leaning on it */
+  50% {
+    transform: scale(1.008, 0.975);
+  }
+  58%,
+  66% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--side) * 24%), -110%) scale(1.9);
+    filter: blur(4px);
+  }
+}
+
+/* Wide, faint and away from the stamp while it is up, tight and dark once it is down */
+@keyframes stamp-shadow {
+  0% {
+    opacity: 0;
+    transform: translate(34%, 26%) scale(1.5);
+    filter: blur(16px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  36% {
+    opacity: 0.4;
+    transform: translate(13%, 9%) scale(1.14);
+    filter: blur(8px);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  46%,
+  66% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(34%, 26%) scale(1.5);
+    filter: blur(16px);
+  }
+}
+
+/* Shows as the stamp lifts */
+@keyframes stamp-ink {
+  0%,
+  65.9% {
+    opacity: 0;
+  }
+  66% {
+    opacity: 1;
+  }
+}
+
+@keyframes stamp-dry {
+  0%,
+  28% {
+    color: rgb(84 10 8 / 0.98);
+  }
+}
+
+@keyframes stamp-hit {
+  0%,
+  46%,
+  58% {
+    transform: none;
+  }
+  49% {
+    transform: translateY(3px);
+  }
+  53% {
+    transform: translateY(-1px);
+  }
+}
+
+/* No room beside the title, so it goes above the end of it */
+@media (max-width: 1550px) {
+  .stamp {
+    top: 1rem;
+    right: auto;
+    left: calc(50% + 335px);
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .stamp {
+    top: 0.5rem;
+    right: 0.25rem;
+    left: auto;
+    font-size: 0.95rem;
+  }
+
+  /* From the left, anything past the right edge would make the page scroll */
+  .stamp-tool {
+    --side: -1;
+  }
+
+  main:has(.stamp[data-state="stamping"]) {
+    overflow-x: clip;
+  }
+}
+
+/* The old page swings away on its left edge, over the new one */
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  transform-origin: left center;
+  animation: turn-page 900ms cubic-bezier(0.55, 0, 0.7, 0.6) both;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+/* Turning back: the earlier page swings in again, over the one that was open */
+html[data-turn="back"]::view-transition-old(root) {
+  z-index: auto;
+  animation: none;
+}
+
+html[data-turn="back"]::view-transition-new(root) {
+  z-index: 1;
+  transform-origin: left center;
+  animation: turn-page 900ms cubic-bezier(0.55, 0, 0.7, 0.6) reverse both;
+}
+
+@keyframes turn-page {
+  from {
+    transform: perspective(2200px) rotateY(0);
+    filter: brightness(1);
+  }
+
+  to {
+    transform: perspective(2200px) rotateY(-92deg);
+    filter: brightness(0.55);
+  }
+}
+
+/* --- Fixes --- */
+html:not([data-off~="mono"]) .no-episode {
+  color: inherit;
+}
+
+/* Paper that is switched off should not leave its dark surface behind */
+html[data-off~="notfound"]:has([data-press="notfound"] .sheet),
+html[data-off~="blogs"]:has([data-press="blogs"] .sheet) {
+  background: none;
+}
+
+/* Blog posts keep their markup, the paper only changes how it is set */
+html:not([data-off~="blogs"]) .article {
+  --background: 41, 49%, 78%;
+  --foreground: 26, 58%, 10%;
+  --background-alt: 41, 40%, 72%;
+  --sh-jsxliterals: #1d2021;
+  --sh-identifier: #1d2021;
+  --sh-class: #26160a;
+  --sh-sign: #5b4a3a;
+  --sh-string: #5b4a3a;
+  --sh-keyword: #26160a;
+  --sh-comment: #7d6a55;
+  --sh-property: #26160a;
+  --sh-entity: #26160a;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 1.25rem 5rem;
+  color: hsl(var(--foreground));
+  font-family: var(--font-slab), serif;
+}
+
+html:not([data-off~="blogs"]) .article .prose {
+  max-width: none;
+  font-size: 1.125rem;
+}
+
+html:not([data-off~="blogs"]) .article .prose :is(h1, h2, h3, h4) {
+  font-family: var(--font-gloucester), sans-serif;
+}
+
+html:not([data-off~="blogs"]) .article a {
+  color: inherit !important;
+  text-decoration: underline !important;
+}
+
+/* --- Vintage ads --- */
+.ad-reversed {
+  color: #e6d5aa;
+  background: rgb(38 22 10 / 0.86);
+}
+
+/* A row of printers' diamonds between two lines */
+.ad-diamonds {
+  border: 12px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' fill='%2326160a' fill-opacity='.86' stroke-opacity='.86'%3E%3Cpath fill-rule='evenodd' d='M0 0h11v11h-11ZM5.5 1.5l4 4-4 4-4-4ZM0 25h11v11h-11ZM5.5 26.5l4 4-4 4-4-4ZM25 0h11v11h-11ZM30.5 1.5l4 4-4 4-4-4ZM25 25h11v11h-11ZM30.5 26.5l4 4-4 4-4-4ZM18 2.5l3.5 3.5-3.5 3.5-3.5-3.5ZM18 26.5l3.5 3.5-3.5 3.5-3.5-3.5ZM6 14.5l3.5 3.5-3.5 3.5-3.5-3.5ZM30 14.5l3.5 3.5-3.5 3.5-3.5-3.5Z'/%3E%3Cpath fill='none' stroke='%2326160a' stroke-width='1.5' d='M12 .75h12M12 11.25h12M12 24.75h12M12 35.25h12M.75 12v12M11.25 12v12M24.75 12v12M35.25 12v12'/%3E%3C/svg%3E")
+    12 / 12px round;
+}
+
+/* A ticket: scooped corners, a thick line and a thin one inside */
+.ad-ticket {
+  border: 24px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%2326160a' stroke-opacity='.86'%3E%3Cpath stroke-width='3' d='M17.5 1.5h37a16 16 0 0 0 16 16v37a16 16 0 0 0-16 16h-37a16 16 0 0 0-16-16v-37a16 16 0 0 0 16-16Z'/%3E%3Cpath d='M22 6.5h28a21 21 0 0 0 15.5 15.5v28a21 21 0 0 0-15.5 15.5h-28a21 21 0 0 0-15.5-15.5v-28a21 21 0 0 0 15.5-15.5Z'/%3E%3C/svg%3E")
+    24 / 24px stretch;
+}
+
+.ad-motion {
+  position: absolute;
+  inset: 0;
+}
+
+/* Drawn still until its ad is hovered, then in steps, like drawings and not like a banner */
+@media (prefers-reduced-motion: no-preference) {
+  [data-press="ads"] > :hover .ad-glint {
+    animation: ad-glint 4.8s steps(4) infinite backwards;
+  }
+
+  [data-press="ads"] > :hover .ad-snore {
+    animation: ad-snore 4.5s steps(5) infinite backwards;
+  }
+
+  [data-press="ads"] > :hover .ad-breeze {
+    stroke-dasharray: 45 200;
+    animation: ad-breeze 1.9s steps(16) infinite backwards;
+  }
+
+  [data-press="ads"] > :hover .ad-phone {
+    animation: ad-phone 2.4s step-end infinite;
+  }
+
+  [data-press="ads"] > :hover .ad-ringing {
+    animation: ad-ringing 2.4s step-end infinite;
+  }
+}
+
+@keyframes ad-glint {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(-20deg);
+  }
+
+  15% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ad-snore {
+  0% {
+    opacity: 0;
+    transform: translate(16px, 24px);
+  }
+
+  25%,
+  65% {
+    opacity: 1;
+    transform: none;
+  }
+
+  90%,
+  100% {
+    opacity: 0;
+    transform: translate(-12px, -16px);
+  }
+}
+
+@keyframes ad-breeze {
+  from {
+    stroke-dashoffset: 50;
+  }
+
+  to {
+    stroke-dashoffset: -105;
+  }
+}
+
+/* Two rings and a pause */
+@keyframes ad-phone {
+  0%,
+  8%,
+  16%,
+  32%,
+  40%,
+  48% {
+    transform: rotate(-1.5deg);
+  }
+
+  4%,
+  12%,
+  20%,
+  36%,
+  44%,
+  52% {
+    transform: rotate(1.5deg);
+  }
+
+  24%,
+  56%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes ad-ringing {
+  0%,
+  32% {
+    opacity: 1;
+  }
+
+  24%,
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The eagles of the masthead ruffle their wings and call out, and their crown
+   spins, on hover and while the paper unrolls: 12 drawings, a little larger than the logo to fit
+   the open wings and the raised crown. The first one is also the logo at rest,
+   so the image never changes on hover */
+.crest-frames {
+  position: absolute;
+  inset: -6.25% -6% 0;
+  display: none;
+  pointer-events: none;
+  --moving:
+    0 0, 100% 0, 100% 78.4%, 79% 67.1%, 76% 62.4%, 71% 55.8%, 68% 46.4%,
+    68% 39.8%, 71% 31.2%, 27% 31.2%, 29% 36.9%, 31% 42.6%, 31% 49.2%, 28% 58.6%,
+    23% 65.2%, 20% 69.9%, 0 81.2%, 0 0;
+}
+
+.crest-frames::before,
+.crest-frames::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/logo-wings.webp") 0 0 / 100% 1200%;
+}
+
+/* Everything but the wings, heads and crown never moves, or it would shimmer */
+.crest-frames::before {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--moving)
+  );
+}
+
+.crest-frames::after {
+  clip-path: polygon(var(--moving));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crest-still {
+    visibility: hidden;
+  }
+
+  .crest-frames {
+    display: block;
+  }
+
+  .crest[data-flapping="true"] .crest-frames::after {
+    animation: crest-frames 1.2s steps(12) infinite;
+  }
+}
+
+@keyframes crest-frames {
+  to {
+    /* One frame past the last: 12 / 11 */
+    background-position: 0 109.0909%;
+  }
+}

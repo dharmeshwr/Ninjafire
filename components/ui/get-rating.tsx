@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { GetRatingWithPeople, UpdateRating } from "@/actions/rating-action";
 
 import { cn } from "@/lib/utils";
@@ -9,7 +9,6 @@ export default function GetRating() {
   const [starHover, setStarHover] = useState(-1);
   const [rating, setRating] = useState(-1);
   const [ratingData, setRatingData] = useState({ rating: "0.0", people: "0" });
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -38,11 +37,6 @@ export default function GetRating() {
 
     setRating(index);
 
-    if (!audioRef.current) {
-      audioRef.current = new Audio("/sounds/tea.mp3");
-    }
-    audioRef.current.play();
-
     const res = await UpdateRating(index);
     if (res.success) {
       setRatingData({ rating: res.rating, people: res.people });
@@ -70,7 +64,6 @@ export default function GetRating() {
       <span className="ml-1">
         - {ratingData.rating} stars from {ratingData.people} people
       </span>
-      <audio ref={audioRef} src={"/sounds/tea.mp3"} preload="auto" />
     </div>
   );
 }

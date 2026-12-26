@@ -15,6 +15,12 @@ html:has(.sheet) {
   background: #1b130d;
 }
 
+/* The paper ends with its content, also when the window is taller */
+body:has(.sheet) {
+  display: flow-root; /* keeps the last margin on the paper */
+  min-height: 0;
+}
+
 /* Torn ends stay put, only the seamless middle repeats as the page grows */
 .sheet {
   @apply mx-auto;

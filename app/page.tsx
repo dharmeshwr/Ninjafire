@@ -13,7 +13,8 @@ export default async function Page() {
     >
       <Paper />
 
-      <div className="noscrollbar mx-auto max-w-[1900px] px-4 text-black/80">
+      {/* Clipped, so the tea cup at the edge does not make the page bigger */}
+      <div className="noscrollbar mx-auto max-w-[1900px] overflow-clip px-4 text-black/80">
         <Header />
         <Sextion1 />
         <Sextion2 />

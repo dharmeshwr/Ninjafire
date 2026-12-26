@@ -4,17 +4,19 @@ import GetRating from "../ui/get-rating";
 
 export default function Footer() {
   return (
-    <div className="space-y-1 border-t border-black py-1 pb-2 text-sm leading-5 max-[400px]:my-3">
-      <span className="flex justify-between pr-2">
-        Rate Undefined Chronicle
-        <Image src={"/sign.svg"} alt="Signature" width={60} height={80} />
-      </span>
-      <div className="flex justify-between gap-1 pr-2 max-[1200px]:flex-col">
+    <div className="flex items-start justify-between border-t border-black py-1 pb-2 pr-2 text-sm leading-5 max-[400px]:my-3">
+      <div className="space-y-1">
+        <div>Rate Undefined Chronicle</div>
         <GetRating />
-        <span className="text-sm">
-          Powered by Neovim - Typewriter that never jam
-        </span>
       </div>
+      {/* The file has empty space on its right, the margin takes most of it back */}
+      <Image
+        src={"/sign.svg"}
+        alt="Signature"
+        width={120}
+        height={160}
+        className="-mr-6 shrink-0"
+      />
     </div>
   );
 }

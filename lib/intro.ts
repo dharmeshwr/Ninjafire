@@ -1,8 +1,33 @@
-const ROLL_SIZE = 110;
+// Sent to the window when the roll is thrown in. Its detail is a function that
+// tells how far down the screen the page is uncovered
+export const INTRO_START = "intro-start";
 
-// Home page intro: a rolled-up newspaper is thrown in, bounces, then unrolls down the
-// screen. It uncovers the real page, so nothing jumps when it ends.
-// Returns a function that ends it early.
+// Sent to the window once the paper has fully unrolled
+export const INTRO_END = "intro-end";
+
+const ROLL_SIZE = 110;
+const TURN = ROLL_SIZE * 6;
+
+const STORIES = [
+  [
+    "A NEW FORCE EMERGES",
+    "Whispers are circulating about an unusual individual, known across the internet as Ninjafire. He is currently in his early twenties and has been completely obsessed with computers from an early age.",
+  ],
+  [
+    "THE MAN IS UNSTOPPABLE",
+    "He builds beautiful, unique and fast websites, and can even make desktop apps that work on Windows, Mac and Linux. Pretty much anything he builds ends up looking and working super clean.",
+  ],
+  [
+    "HIS GENERATIVE ARTS",
+    "The man takes great joy in making procedural generation. Witnesses report that the shapes move by themselves, and that nobody in the town has been able to look away since Tuesday.",
+  ],
+  ["WEATHER", "Cloudy and cool with light winds and scattered showers likely."],
+  [
+    "TEA RUNS SHORT",
+    "Residents are asked to hang about a moment while a fresh pot is made.",
+  ],
+];
+
 export function playIntro(page: HTMLElement) {
   const sheet = page.querySelector<HTMLElement>(".sheet");
   if (!sheet || matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -13,34 +38,81 @@ export function playIntro(page: HTMLElement) {
   const view = window.innerHeight;
   const { left, width } = sheet.getBoundingClientRect();
 
-  // Two elements, one animation each: the roll moves down the page, the paper in it is
-  // thrown. iPhones can drop one of two transform animations on the same element
+  const stage = document.createElement("div");
   const roll = document.createElement("div");
   const paper = document.createElement("div");
-  Object.assign(roll.style, {
-    position: "fixed",
+  const print = document.createElement("div");
+  const shade = document.createElement("div");
+  Object.assign(stage.style, {
+    position: "absolute",
     zIndex: "40",
     pointerEvents: "none",
+    overflow: "hidden",
+    top: `${top}px`,
+    left: "0",
+    width: "100%",
+    height: `${view + ROLL_SIZE * 3}px`,
+  });
+  Object.assign(roll.style, {
+    position: "absolute",
     left: `${left}px`,
     top: `${-ROLL_SIZE / 2}px`,
     width: `${width}px`,
     height: `${ROLL_SIZE}px`,
   });
   Object.assign(paper.style, {
+    position: "relative",
+    overflow: "hidden",
     height: "100%",
-    borderRadius: "10px / 50%",
-    background: `linear-gradient(rgb(30 16 6 / 0.55), transparent 30%, rgb(255 250 235 / 0.25) 42%, transparent 58%, rgb(30 16 6 / 0.75)), url("/background/page-body.webp") center / 108% auto`,
+    borderRadius: "6px / 50%",
     boxShadow: "0 14px 24px rgb(0 0 0 / 0.45)",
   });
+  Object.assign(print.style, {
+    position: "absolute",
+    inset: "auto 0 0",
+    height: `${TURN + ROLL_SIZE}px`,
+    padding: "0 20px",
+    overflow: "hidden",
+    columns: "170px",
+    columnGap: "18px",
+    columnFill: "auto",
+    columnRule: "1px solid rgb(38 22 10 / 0.35)",
+    font: "11px/13px var(--font-serif)",
+    textAlign: "justify",
+    color: "rgb(38 22 10 / 0.8)",
+    background: `url("/background/page-body.webp") center / 108% auto`,
+  });
+  Object.assign(shade.style, {
+    position: "absolute",
+    inset: "0",
+    background:
+      "linear-gradient(transparent 71%, rgb(30 16 6 / 0.5) 72%, rgb(255 250 235 / 0.3) 73.5%, transparent 77%, transparent 83%, rgb(30 16 6 / 0.45) 84%, rgb(255 250 235 / 0.15) 85.5%, transparent 89%), linear-gradient(rgb(30 16 6 / 0.45), rgb(30 16 6 / 0.12) 22%, transparent 45%, rgb(30 16 6 / 0.1) 62%, rgb(30 16 6 / 0.65))",
+  });
+
+  for (let i = 0; i < 70; i++) {
+    const [title, story] = STORIES[i % STORIES.length];
+    const headline = document.createElement("div");
+    headline.style.font = `${20 + (i % 4) * 5}px/1.1 var(--font-gloucester)`;
+    headline.style.margin = "8px 0 4px";
+    headline.style.textAlign = "center";
+    headline.textContent = title;
+    print.append(headline, story);
+  }
+
+  stage.ariaHidden = "true";
+  paper.append(print, shade);
   roll.append(paper);
-  document.body.append(roll);
+  stage.append(roll);
+  document.body.append(stage);
   root.style.overflow = "hidden";
 
-  const at = (x: number, y: number, turn: number, scale = 0.5) =>
-    `translate(${x * width}px, ${y * view}px) rotate(${turn}deg) scale(${scale})`;
+  const side = Math.max(width * 0.05, (width - 540) / 2);
+  const short = `inset(0 ${side}px round 6px / 50%)`;
+  const full = "inset(-40px round 6px / 50%)"; // leaves room for the shadow
 
-  // Hides the page below a height on screen. Measured from the top only, because the
-  // page can still grow while late content comes in
+  const at = (x: number, y: number, turn: number, scaleX = 0.8, scaleY = 0.8) =>
+    `translate(${x * width}px, ${y * view}px) rotate(${turn}deg) scale(${scaleX}, ${scaleY})`;
+
   const cut = (y: number) =>
     `polygon(0 ${top}px, 100% ${top}px, 100% ${top + y}px, 0 ${top + y}px)`;
 
@@ -49,27 +121,42 @@ export function playIntro(page: HTMLElement) {
     delay: 1550,
     easing: "cubic-bezier(0.45, 0, 0.3, 1)",
   };
-  const end = view + ROLL_SIZE;
+  const end = view + ROLL_SIZE * 2; // past the strip behind Safari's bottom bar
 
   const animations = [
     paper.animate(
       [
-        { transform: at(0.9, -0.4, 400), easing: "ease-in" },
-        { transform: at(0.05, 0.65, 8), offset: 0.38, easing: "ease-out" },
-        { transform: at(0, 0.48, -9), offset: 0.52, easing: "ease-in" },
+        {
+          transform: at(0.9, -0.4, 400),
+          clipPath: short,
+          easing: "ease-in",
+        },
+        { transform: at(0.05, 0.65, 8), offset: 0.36, easing: "ease-out" },
+        // Paper gives a little when it lands
+        { transform: at(0.04, 0.66, 5, 0.84, 0.62), offset: 0.41 },
+        { transform: at(0, 0.5, -9), offset: 0.54, easing: "ease-in" },
         { transform: at(0, 0.65, 0), offset: 0.66 },
-        { transform: at(0, 0.65, 0), offset: 0.72, easing: "ease-in-out" },
-        { transform: at(0, 0, 0, 1) },
+        { transform: at(0, 0.655, 0, 0.82, 0.72), offset: 0.69 },
+        {
+          transform: at(0, 0.65, 0),
+          clipPath: short,
+          offset: 0.73,
+          easing: "ease-in-out",
+        },
+        { transform: at(0, 0, 0, 1, 1), clipPath: full },
       ],
       { duration: 1300, delay: 250, fill: "both" },
     ),
-    // The roll gets thinner as it lets go of paper, and the page is cut at its middle
     roll.animate(
       [
         { transform: "translateY(0) scaleY(1)" },
         { transform: `translateY(${end}px) scaleY(0.4)` },
       ],
       { ...unroll, fill: "forwards" },
+    ),
+    print.animate(
+      [{ transform: "translateY(0)" }, { transform: `translateY(${TURN}px)` }],
+      { ...unroll, fill: "both" },
     ),
     page.animate([{ clipPath: cut(0) }, { clipPath: cut(end) }], {
       ...unroll,
@@ -82,7 +169,6 @@ export function playIntro(page: HTMLElement) {
     ),
   ];
 
-  // Wait for the first paint, or a slow phone misses the throw while it draws the page
   animations.forEach((animation) => animation.pause());
   let frame = requestAnimationFrame(() => {
     frame = requestAnimationFrame(() =>
@@ -90,16 +176,24 @@ export function playIntro(page: HTMLElement) {
     );
   });
 
+  const uncovered = () => {
+    const { top, height } = roll.getBoundingClientRect();
+    return top + height / 2;
+  };
+  window.dispatchEvent(new CustomEvent(INTRO_START, { detail: uncovered }));
+
   const stop = () => {
     cancelAnimationFrame(frame);
     animations.forEach((animation) => animation.cancel());
-    roll.remove();
+    stage.remove();
     root.style.overflow = "";
   };
 
-  // Rejects when stopped early, which has already cleaned up
   Promise.all(animations.map((animation) => animation.finished)).then(
-    stop,
+    () => {
+      stop();
+      window.dispatchEvent(new Event(INTRO_END));
+    },
     () => {},
   );
 

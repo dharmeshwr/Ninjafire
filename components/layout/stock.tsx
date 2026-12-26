@@ -1,15 +1,26 @@
 import { getStocks } from "@/actions/stock-action";
-import { ArrowDownIcon, ArrowUpIcon, Minus, Plus } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import Balancer from "react-wrap-balancer";
+
+// Prices moved in eighths of a dollar until 1997
+const toEighths = (change: number) => {
+  const eighths = Math.round(Math.abs(change) * 8);
+  const whole = Math.floor(eighths / 8);
+  const part = ["", "⅛", "¼", "⅜", "½", "⅝", "¾", "⅞"][eighths % 8];
+  return `${whole || (part ? "" : 0)}${part}`;
+};
 
 export default async function Stocks() {
   const stocks = await getStocks();
 
   return (
-    <div className="border border-black p-1">
-      <Balancer className="mb-3 block font-yorktown text-3xl uppercase mix-blend-multiply">
-        Stocks Update
-      </Balancer>
+    <div className="border border-black p-1 min-[800px]:min-w-0 min-[800px]:flex-1">
+      {/* Balancer is always an inline-block, so it is centered from outside */}
+      <div className="text-center">
+        <Balancer className="mb-3 font-yorktown text-3xl uppercase mix-blend-multiply">
+          Stocks Update
+        </Balancer>
+      </div>
 
       <div>
         {Object.entries(stocks).map(([ticker, data]) => {
@@ -22,30 +33,39 @@ export default async function Stocks() {
           return (
             <div
               key={ticker}
-              className="mb-2 grid grid-cols-4 items-center gap-2"
+              className="mb-2 grid grid-cols-2 items-center text-center text-[1.1rem] [@media_(min-width:800px)_and_(max-width:1199px)]:grid-cols-[2fr_3fr]"
             >
-              <div className="text-[1.1rem] font-bold">{ticker}</div>
+              <div className="font-bold">{ticker}</div>
 
-              <div className="col-span-1 text-left text-[1.1rem] font-medium">
-                ${data.close.toFixed(2)}
-              </div>
-
+              {/* Focusable, so that a tap shows the change on touch screens */}
               <div
-                className={
-                  "col-span-2 flex items-center justify-center gap-1 text-[1.1rem]"
-                }
+                tabIndex={0}
+                className="group relative whitespace-nowrap outline-none"
               >
-                {isPositive ? (
-                  <ArrowUpIcon size={18} className="shrink-0" />
-                ) : (
-                  <ArrowDownIcon size={18} className="shrink-0" />
-                )}
-                {isPositive ? <Plus size={11} /> : <Minus size={11} />}$
-                {Math.abs(change).toFixed(2)}
-                <span className="flex items-center text-sm opacity-90">
-                  ( {isPositive ? <Plus size={11} /> : <Minus size={11} />}{" "}
-                  {changePercent}%)
-                </span>
+                <div className="font-medium transition-opacity group-hover:opacity-0 group-focus:opacity-0">
+                  ${data.close.toFixed(2)}
+                </div>
+
+                <div className="absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100">
+                  <div data-press="arrows">
+                    <span className="align-middle text-[0.6em] opacity-60">
+                      {isPositive ? "▲" : "▼"}
+                    </span>{" "}
+                    {isPositive ? "up" : "down"} {toEighths(change)}
+                  </div>
+
+                  <div
+                    data-press-off="arrows"
+                    className="flex h-full items-center justify-center gap-1 text-sm"
+                  >
+                    {isPositive ? (
+                      <ArrowUpIcon size={14} className="shrink-0" />
+                    ) : (
+                      <ArrowDownIcon size={14} className="shrink-0" />
+                    )}
+                    ${Math.abs(change).toFixed(2)} ({changePercent}%)
+                  </div>
+                </div>
               </div>
             </div>
           );

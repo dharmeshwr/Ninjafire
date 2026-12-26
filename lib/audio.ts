@@ -1,23 +1,25 @@
 import { useState } from "react";
-import { audioAtom } from "@/store";
-import { useAtom } from "jotai";
+import { audioAtom, isPlayingAtom } from "@/store";
+import { useAtom, useStore } from "jotai";
 
 export function useAudioManager() {
   const [audios, setAudios] = useAtom(audioAtom);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
+  const store = useStore();
   const [soundEffects, setSoundEffects] = useState<
     Map<string, HTMLAudioElement>
   >(new Map());
 
-  const playBg = (src: string, volume = 0.15) => {
-    let audio = audios["bg"];
+  const loadBg = () => {
+    let audio = store.get(audioAtom)["bg"];
     if (!audio) {
-      audio = new Audio(src);
+      audio = new Audio("/sounds/bg.mp3");
+      audio.preload = "auto";
       audio.loop = true;
-      audio.volume = volume;
+      audio.volume = 0.2;
       setAudios((prev) => ({ ...prev, bg: audio }));
     }
-    audio.play().catch(() => {});
+    return audio;
   };
 
   const playAudio = (src: string, volume = 0.5) => {
@@ -35,7 +37,8 @@ export function useAudioManager() {
     if (bg && isPlaying) bg.pause();
 
     audio.addEventListener("ended", () => {
-      if (bg && isPlaying) bg.play();
+      // The music can be turned off while the sound plays
+      if (bg && store.get(isPlayingAtom)) bg.play();
       setSoundEffects((prev) => {
         const newMap = new Map(prev);
         newMap.delete(src);
@@ -43,7 +46,8 @@ export function useAudioManager() {
       });
     });
 
-    audio.play();
+    // Browsers refuse sound until the first click or key press on the page
+    audio.play().catch(() => {});
 
     setSoundEffects((prev) => {
       const newMap = new Map(prev);
@@ -83,10 +87,14 @@ export function useAudioManager() {
   const toggleBackgroundMusic = () => {
     if (isPlaying) {
       stopBg();
+      setIsPlaying(false);
     } else {
-      playBg("/sounds/bg.mp3", 0.2);
+      // Resolves once the music is heard, not when the click happens
+      loadBg()
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
     }
-    setIsPlaying((prev) => !prev);
   };
 
   return {
@@ -94,6 +102,7 @@ export function useAudioManager() {
     stopAudio,
     stopBg,
     isPlaying,
+    loadBg,
     toggleBackgroundMusic,
   };
 }

@@ -31,7 +31,9 @@ export async function AnimeBroadcast() {
                 </p>
               </>
             ) : (
-              <p className="text-sm text-orange-600">No next episode info</p>
+              <p className="no-episode text-sm text-orange-600">
+                No next episode info
+              </p>
             )}
           </div>
         ))}

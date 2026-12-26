@@ -13,7 +13,7 @@ export function VideoPaper({ href, src }) {
   }, []);
 
   return (
-    <div className="mix-blend-multiply grayscale sepia">
+    <div className="halftone-live rough-edges relative mix-blend-multiply grayscale sepia">
       <Link href={href}>
         <video
           ref={videoRef}
@@ -26,6 +26,7 @@ export function VideoPaper({ href, src }) {
           onMouseLeave={() => !isTouchDevice && videoRef.current?.pause()}
         />
       </Link>
+      <div data-press="halftone" className="halftone-screen" />
     </div>
   );
 }

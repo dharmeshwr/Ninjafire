@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { format } from "date-fns";
 
 import Paper from "@/components/layout/paper";
+import { Deck, Figure } from "@/components/newspaper/typeset";
 
 export default function Page() {
   return (
@@ -28,14 +28,13 @@ export default function Page() {
                 SHIFT - File manager
               </a>
             </div>
-            <div>
-              <Image
-                src={"/projects/shift.png"}
-                alt="A Picture"
-                width={900}
-                height={500}
-                className="mr-4 mix-blend-multiply contrast-100 grayscale transition-all ease-linear min-[1200px]:float-left"
-              />
+            <Deck
+              lines={[
+                "Directory Tree and Places View Found Living Side by Side",
+                "Any Path Reached Without Leaving One's Chair",
+              ]}
+            />
+            <div className="mx-auto mt-4 max-w-[900px]">
               <div className="text-justify font-slab leading-7 min-[600px]:text-lg min-[1000px]:text-xl">
                 Shift is a desktop file manager built with ReactJS, TypeScript,
                 Jotai, and ElectronJS, designed to help users explore file
@@ -58,6 +57,14 @@ export default function Page() {
                 Supports stylish themes including Gruvbox, TokyoNight, Nord, and
                 Solarized.
               </div>
+              <Figure
+                src="/projects/shift.png"
+                halftone="/projects/shift-halftone.webp"
+                alt="The Shift file manager showing a home folder"
+                width={900}
+                caption="Fig. 4. The Shift cabinet, with every drawer labelled."
+                className="mt-6 font-slab"
+              />
             </div>
           </div>
         </div>

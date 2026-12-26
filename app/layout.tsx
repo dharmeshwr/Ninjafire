@@ -1,5 +1,6 @@
 import "../styles/globals.css";
 import "../styles/background.css";
+import "../styles/newspaper.css";
 
 import { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/react";
@@ -7,10 +8,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Provider } from "jotai";
 import { ThemeProvider } from "next-themes";
 
+import { PRESS_CSS, PRESS_SCRIPT } from "@/config/press";
 import { metaData } from "@/config/site";
 import { cn } from "@/lib/utils";
 import DevToolsDetector from "@/components/ui/devtools-ascii";
 import LoaderWrapper from "@/components/layout/loader";
+import PressSwitcher from "@/components/newspaper/press-switcher";
 import ScreenDetector from "@/components/shared/screen-detector";
 
 import {
@@ -59,8 +62,9 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
   },
-  manifest: `${metaData.baseUrl}/site.webmanifest`,
 };
+
+const isDev = process.env.NODE_ENV === "development";
 
 export default function RootLayout({ children }: React.PropsWithChildren) {
   return (
@@ -79,6 +83,8 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
       )}
     >
       <head>
+        <style dangerouslySetInnerHTML={{ __html: PRESS_CSS }} />
+        {isDev && <script dangerouslySetInnerHTML={{ __html: PRESS_SCRIPT }} />}
         <link
           rel="alternate"
           type="application/rss+xml"
@@ -115,6 +121,7 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
                 <ScreenDetector />
               </main>
             </LoaderWrapper>
+            {isDev && <PressSwitcher />}
           </ThemeProvider>
         </Provider>
       </body>

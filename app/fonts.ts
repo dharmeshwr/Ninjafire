@@ -1,4 +1,13 @@
-import { JetBrains_Mono as FontMono } from "next/font/google";
+import {
+  Abril_Fatface,
+  Ewert,
+  JetBrains_Mono as FontMono,
+  IM_Fell_Double_Pica_SC,
+  Rye,
+  Sancreek,
+  UnifrakturCook,
+  Vast_Shadow,
+} from "next/font/google";
 import localFont from "next/font/local";
 
 export const fontSerif = localFont({
@@ -102,4 +111,47 @@ export const fontGothicExtras = localFont({
     },
   ],
   variable: "--font-gothic-extras",
+});
+
+// Vintage ads only. Not preloaded, the other pages never use them
+export const adShadow = Vast_Shadow({
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
+});
+
+export const adWood = Rye({
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
+});
+
+export const adFatface = Abril_Fatface({
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
+});
+
+export const adGothic = UnifrakturCook({
+  subsets: ["latin"],
+  weight: "700",
+  preload: false,
+});
+
+export const adVictorian = Sancreek({
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
+});
+
+export const adFell = IM_Fell_Double_Pica_SC({
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
+});
+
+export const adCircus = Ewert({
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
 });

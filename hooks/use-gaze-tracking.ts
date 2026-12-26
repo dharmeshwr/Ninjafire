@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type RefObject } from "react";
 
 const P_MIN = -15;
 const P_MAX = 15;
@@ -18,15 +18,24 @@ function gridToFilename(px: number, py: number): string {
   return `gaze_px${sanitize(px)}_py${sanitize(py)}`;
 }
 
-export function useGazeTracking(basePath: string = "/faces/") {
-  const [currentImage, setCurrentImage] = useState<string | null>(null);
+// Looks from the portrait to the pointer, also when scrolling moves the portrait
+export function useGazeTracking(
+  basePath: string,
+  portraitRef: RefObject<HTMLElement | null>,
+) {
+  const [currentImage, setCurrentImage] = useState(
+    `${basePath}${gridToFilename(0, 0)}`,
+  );
   const [isLoading] = useState(false);
   const [error] = useState<string | null>(null);
 
   const updateGaze = useCallback(
     (clientX: number, clientY: number) => {
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
+      if (!portraitRef.current) return;
+      const { left, top, width, height } =
+        portraitRef.current.getBoundingClientRect();
+      const centerX = left + width / 2;
+      const centerY = top + height / 2;
 
       const nx = (clientX - centerX) / (window.innerWidth / 2);
       const ny = (centerY - clientY) / (window.innerHeight / 2);
@@ -42,39 +51,35 @@ export function useGazeTracking(basePath: string = "/faces/") {
 
       setCurrentImage(imagePath);
     },
-    [basePath],
-  );
-
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      updateGaze(e.clientX, e.clientY);
-    },
-    [updateGaze],
-  );
-
-  const handleTouchMove = useCallback(
-    (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        const touch = e.touches[0];
-        updateGaze(touch.clientX, touch.clientY);
-      }
-    },
-    [updateGaze],
+    [basePath, portraitRef],
   );
 
   useEffect(() => {
+    // Scrolling sends no pointer position, so remember the last one
+    let pointer: { clientX: number; clientY: number } | null = null;
+
+    const update = () => {
+      if (pointer) updateGaze(pointer.clientX, pointer.clientY);
+    };
+    const handleMouseMove = (e: MouseEvent) => {
+      pointer = e;
+      update();
+    };
+    const handleTouchMove = (e: TouchEvent) => {
+      pointer = e.touches[0] ?? pointer;
+      update();
+    };
+
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
-
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
-    updateGaze(centerX, centerY);
+    window.addEventListener("scroll", update, { passive: true });
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("scroll", update);
     };
-  }, [handleMouseMove, handleTouchMove, updateGaze]);
+  }, [updateGaze]);
 
   return { currentImage, isLoading, error };
 }

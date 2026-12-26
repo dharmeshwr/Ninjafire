@@ -42,7 +42,7 @@ export default function LoaderWrapper({
     };
   }, [loading]);
 
-  if (process.env.NODE_ENV === "development" || pathname !== "/") {
+  if (pathname !== "/") {
     return <>{children}</>;
   }
 
