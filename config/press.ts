@@ -54,5 +54,9 @@ export const PRESS_CSS = PRESS_IDS.map(
     `html[data-off~="${id}"] [data-press="${id}"],html:not([data-off~="${id}"]) [data-press-off="${id}"]{display:none!important}`,
 ).join("");
 
+// What visitors do not get, and where the press switcher starts
+export const PRESS_OFF =
+  "rules decks ornaments quotes captions classifieds corrections obituaries letters crossword comic";
+
 // Runs before paint, so switched off features never flash
-export const PRESS_SCRIPT = `try{document.documentElement.dataset.off=localStorage.getItem("${PRESS_KEY}")||""}catch{}`;
+export const PRESS_SCRIPT = `try{document.documentElement.dataset.off=localStorage.getItem("${PRESS_KEY}")??"${PRESS_OFF}"}catch{}`;
