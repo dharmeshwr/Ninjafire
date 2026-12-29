@@ -9,7 +9,6 @@ import { ThemeSwitcher } from "./theme-switcher";
 const navItems = {
   "/arts": { name: "Arts" },
   "/blogs": { name: "Blogs" },
-  "/projects": { name: "Projects" },
 };
 
 export function Navbar() {

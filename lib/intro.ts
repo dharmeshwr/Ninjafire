@@ -1,3 +1,5 @@
+import { playIntroSound } from "./page-turn";
+
 // Sent to the window when the roll is thrown in. Its detail is a function that
 // tells how far down the screen the page is uncovered
 export const INTRO_START = "intro-start";
@@ -34,7 +36,10 @@ export function playIntro(page: HTMLElement) {
     return () => {};
 
   const root = document.documentElement;
-  const top = window.scrollY; // a refresh can start in the middle of the page
+  // Always unrolls from the top. A refresh would go back to where the page was,
+  // in some browsers only after this has started
+  history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
   const view = window.innerHeight;
   const { left, width } = sheet.getBoundingClientRect();
 
@@ -48,7 +53,7 @@ export function playIntro(page: HTMLElement) {
     zIndex: "40",
     pointerEvents: "none",
     overflow: "hidden",
-    top: `${top}px`,
+    top: "0",
     left: "0",
     width: "100%",
     height: `${view + ROLL_SIZE * 3}px`,
@@ -113,8 +118,7 @@ export function playIntro(page: HTMLElement) {
   const at = (x: number, y: number, turn: number, scaleX = 0.8, scaleY = 0.8) =>
     `translate(${x * width}px, ${y * view}px) rotate(${turn}deg) scale(${scaleX}, ${scaleY})`;
 
-  const cut = (y: number) =>
-    `polygon(0 ${top}px, 100% ${top}px, 100% ${top + y}px, 0 ${top + y}px)`;
+  const cut = (y: number) => `polygon(0 0, 100% 0, 100% ${y}px, 0 ${y}px)`;
 
   const unroll = {
     duration: 1000,
@@ -170,10 +174,15 @@ export function playIntro(page: HTMLElement) {
   ];
 
   animations.forEach((animation) => animation.pause());
+  let stopSound: (() => void) | undefined;
   let frame = requestAnimationFrame(() => {
-    frame = requestAnimationFrame(() =>
-      animations.forEach((animation) => animation.play()),
-    );
+    frame = requestAnimationFrame(() => {
+      animations.forEach((animation) => animation.play());
+      stopSound = playIntroSound(
+        "paper-roll",
+        () => Number(animations[0].currentTime) / 1000,
+      );
+    });
   });
 
   const uncovered = () => {
@@ -184,9 +193,11 @@ export function playIntro(page: HTMLElement) {
 
   const stop = () => {
     cancelAnimationFrame(frame);
+    stopSound?.();
     animations.forEach((animation) => animation.cancel());
     stage.remove();
     root.style.overflow = "";
+    history.scrollRestoration = "auto";
   };
 
   Promise.all(animations.map((animation) => animation.finished)).then(

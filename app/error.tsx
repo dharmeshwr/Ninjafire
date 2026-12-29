@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { flushSync } from "react-dom";
 
+import { measurePaper, playPaperSound } from "@/lib/page-turn";
 import Paper from "@/components/layout/paper";
 import { RunningHead } from "@/components/newspaper/typeset";
 
@@ -17,6 +18,8 @@ export default function Error({ error }: { error: Error }) {
     const turn = () => {
       flushSync(() => setFlipped(!flipped));
       window.scrollTo(0, 0);
+      // Turning back moves the page that just came in, not the one that was open
+      if (flipped) measurePaper();
     };
     const off = document.documentElement.dataset.off?.split(" ") ?? [];
     if (
@@ -28,7 +31,9 @@ export default function Error({ error }: { error: Error }) {
 
     const root = document.documentElement;
     if (flipped) root.dataset.turn = "back";
+    else measurePaper();
     const transition = document.startViewTransition(turn);
+    playPaperSound("turn", transition.ready);
     // A skipped animation still shows the report
     transition.ready.catch(() => {});
     transition.finished.finally(() => delete root.dataset.turn);

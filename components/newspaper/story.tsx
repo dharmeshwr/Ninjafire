@@ -31,12 +31,10 @@ export const Story = ({ figure, lead, children }: StoryProps) => {
 
       const line = parseFloat(getComputedStyle(text).lineHeight);
       text.style.height = "9999px";
-      // The spare pixel is for rounding, without it the picture can miss its
-      // column by a fraction and jump to the next one
-      const lowest =
-        picture.getBoundingClientRect().bottom -
-        text.getBoundingClientRect().top +
-        1;
+      // The spare pixels are for rounding, without them the picture can miss its
+      // column by a fraction and jump to the next one. Offsets, as they stay
+      // right while the paper is still unfolding
+      const lowest = picture.offsetTop + picture.offsetHeight + 2;
 
       for (let lines = Math.ceil(lowest / line); lines < 100; lines++) {
         text.style.height = `${lines * line}px`;

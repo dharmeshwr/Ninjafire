@@ -15,9 +15,15 @@ html:has(.sheet) {
   background: #1b130d;
 }
 
-/* The paper ends with its content, also when the window is taller */
 body:has(.sheet) {
   display: flow-root; /* keeps the last margin on the paper */
+  /* Longer than the window by the height of page-bottom.webp, so the end of the
+     paper only shows after scrolling */
+  min-height: calc(100vh + clamp(200px, 18.2vw, 346px));
+}
+
+/* The front page ends with its content, as the table is under it */
+body:has(.turn-table) {
   min-height: 0;
 }
 

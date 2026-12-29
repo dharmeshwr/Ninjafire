@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 
+import { loadPaperSound, playPaperSound } from "@/lib/page-turn";
+
 // From the corner of the grid: x as a part of its width, y in pixels
 type Place = { x: number; y: number };
 
@@ -28,9 +30,12 @@ function Picture({ name, className }: { name: string; className?: string }) {
 
 // Can be dragged anywhere on the paper, and turned by its handle. Lifting it
 // leaves a stain where it stood, and a click on the stain wipes it off.
-// The handle and the foam turn, over a round cup that keeps the light in place.
+// The handle, the gilding and the foam turn, over a round cup that keeps the
+// light in place.
 // Photos: "Coffee cup seen from above" on Wikimedia Commons, and the foam from
-// "3 cups of coffee on a table" in the WordPress photo directory, both CC0
+// "3 cups of coffee on a table" in the WordPress photo directory, both CC0.
+// The gilding is from a Meissen saucer of about 1723 in the Cleveland Museum of
+// Art, 1919.186, also CC0
 export default function TeaCup() {
   const ref = useRef<HTMLDivElement>(null);
   const cupRef = useRef<HTMLButtonElement>(null);
@@ -77,7 +82,7 @@ export default function TeaCup() {
       const { left, top, width } = grid.getBoundingClientRect();
       // On phones only the second heading has room beside it
       setStartTop(
-        phone.matches ? heading.getBoundingClientRect().top - top - 26 : -16,
+        phone.matches ? heading.getBoundingClientRect().top - top - 17 : -16,
       );
       setPlace(
         (place) => place && onPaper(left + place.x * width, top + place.y),
@@ -88,6 +93,7 @@ export default function TeaCup() {
   }, []);
 
   useEffect(() => {
+    loadPaperSound("move");
     const current = drag.current;
     return () => cancelAnimationFrame(current.frame);
   }, []);
@@ -154,6 +160,9 @@ export default function TeaCup() {
   const putDown = () => {
     cancelAnimationFrame(drag.current.frame);
     setHeld(null);
+    // When the cup touches the paper, near the end of its way down
+    if (held === "cup" && drag.current.moved)
+      playPaperSound("move", new Promise((land) => setTimeout(land, 150)));
   };
 
   const nudge = (event: React.KeyboardEvent) => {
@@ -167,8 +176,11 @@ export default function TeaCup() {
     }
 
     const { left, top } = cupRef.current!.getBoundingClientRect();
-    // One stain for as long as the key is held
-    if (!event.repeat) leaveStain();
+    // One stain and one sound for as long as the key is held
+    if (!event.repeat) {
+      leaveStain();
+      playPaperSound("move");
+    }
     setPlace(onPaper(left + step[0], top + step[1]));
   };
 
@@ -184,6 +196,34 @@ export default function TeaCup() {
 
   return (
     <div ref={ref} data-press="tea" className="contents">
+      {/* The same grainy ink as the portrait: grey, then speckled and with more
+          contrast, then from ink to paper. The paper is not see-through, as the
+          cup can cover text */}
+      <svg aria-hidden className="absolute size-0">
+        <filter id="tea-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix
+            in="SourceGraphic"
+            type="saturate"
+            values="0"
+            result="grey"
+          />
+          <feTurbulence type="fractalNoise" baseFrequency="0.8" seed="4" />
+          <feColorMatrix values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" />
+          <feComposite
+            in2="grey"
+            operator="arithmetic"
+            k2="0.7"
+            k3="1.7"
+            k4="-0.75"
+          />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues="0.125 0.888" />
+            <feFuncG type="table" tableValues="0.063 0.82" />
+            <feFuncB type="table" tableValues="0.031 0.672" />
+          </feComponentTransfer>
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+      </svg>
       {stains.map(({ id, place, on }) => (
         <button
           key={id}
@@ -227,6 +267,7 @@ export default function TeaCup() {
         <span className="tea-china">
           <Picture name="handle" className="tea-turns" />
           <Picture name="cup" />
+          <Picture name="pattern" className="tea-pattern tea-turns" />
           <Picture name="foam" className="tea-turns" />
         </span>
         <span ref={handleRef} className="tea-handle tea-turns" />

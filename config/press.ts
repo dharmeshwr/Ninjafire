@@ -26,7 +26,7 @@ export const PRESS_FEATURES = {
     corrections: "Corrections",
     obituaries: "Obituaries",
     letters: "Letters to the editor",
-    crossword: "Crossword",
+    maze: "Maze",
     comic: "Comic strip",
   },
   Paper: {
@@ -56,7 +56,7 @@ export const PRESS_CSS = PRESS_IDS.map(
 
 // What visitors do not get, and where the press switcher starts
 export const PRESS_OFF =
-  "rules decks ornaments quotes captions classifieds corrections obituaries letters crossword comic";
+  "rules decks ornaments quotes captions classifieds corrections obituaries";
 
 // Runs before paint, so switched off features never flash
 export const PRESS_SCRIPT = `try{document.documentElement.dataset.off=localStorage.getItem("${PRESS_KEY}")??"${PRESS_OFF}"}catch{}`;

@@ -9,6 +9,7 @@ Things I Can Add -
 - 3 ads intead of 4
 - underline
 - text in better readable format
+- onhvoer tea color change
 - new edition down for smaller devices
 
 ┌───────────────────────┬─────────────────────────────────────────────────────────────────────┐

@@ -1,10 +1,8 @@
 import {
-  Abril_Fatface,
   Ewert,
   JetBrains_Mono as FontMono,
   IM_Fell_Double_Pica_SC,
   Rye,
-  Sancreek,
   UnifrakturCook,
   Vast_Shadow,
 } from "next/font/google";
@@ -126,21 +124,9 @@ export const adWood = Rye({
   preload: false,
 });
 
-export const adFatface = Abril_Fatface({
-  subsets: ["latin"],
-  weight: "400",
-  preload: false,
-});
-
 export const adGothic = UnifrakturCook({
   subsets: ["latin"],
   weight: "700",
-  preload: false,
-});
-
-export const adVictorian = Sancreek({
-  subsets: ["latin"],
-  weight: "400",
   preload: false,
 });
 

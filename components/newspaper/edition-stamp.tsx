@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import { INTRO_END, INTRO_START } from "@/lib/intro";
+import { playIntroSound } from "@/lib/page-turn";
 
 // Rendered from the outline and wood of a real stamp, and printed in the same
 // grainy ink as the gramophone. Photo: "2026 Warszawa
@@ -27,6 +28,12 @@ export default function EditionStamp() {
       window.removeEventListener(INTRO_END, end);
     };
   }, []);
+
+  useEffect(() => {
+    if (state !== "stamping") return;
+    const start = performance.now();
+    return playIntroSound("stamp", () => (performance.now() - start) / 1000);
+  }, [state]);
 
   return (
     <div

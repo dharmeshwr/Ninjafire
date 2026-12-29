@@ -5,11 +5,11 @@ import Image from "next/image";
 import { Volume2 } from "lucide-react";
 
 import { useAudioManager } from "@/lib/audio";
+import { loadPaperSound, playPaperSound } from "@/lib/page-turn";
 
 import TeaCup from "./tea-cup";
 
-const DELAY = 5000;
-const ANSWER_KEY = "tea"; // kept until the tab is closed
+const DELAY = 10000;
 
 // The cup only comes to those who say yes
 export default function TeaOffer() {
@@ -18,16 +18,6 @@ export default function TeaOffer() {
   const { playAudio } = useAudioManager();
 
   useEffect(() => {
-    let answer: string | null = null;
-    try {
-      answer = sessionStorage.getItem(ANSWER_KEY);
-    } catch {} // throws when the visitor blocks cookies
-
-    if (answer) {
-      setServed(answer === "yes");
-      return;
-    }
-
     // Where the cup would stand: see tea-cup.tsx
     const grid = ref.current!.parentElement!;
     const spot = matchMedia("(max-width: 599px)").matches
@@ -40,7 +30,10 @@ export default function TeaOffer() {
         if (!entry.isIntersecting) return;
         // Once is enough, it also asks those who have scrolled on by then
         observer.disconnect();
-        timer = setTimeout(() => ref.current?.showModal(), DELAY);
+        timer = setTimeout(() => {
+          ref.current?.showModal();
+          loadPaperSound("serve");
+        }, DELAY);
       },
       // Well into the screen, or anywhere above it after a fast scroll
       { rootMargin: "100000px 0px -25% 0px" },
@@ -62,6 +55,7 @@ export default function TeaOffer() {
     const yes = ref.current!.returnValue === "yes";
     if (yes) {
       setServed(true);
+      playPaperSound("serve");
       // The page may have been scrolled past the cup, and on phones it only gets
       // its place shortly after it is there
       setTimeout(
@@ -75,7 +69,6 @@ export default function TeaOffer() {
         100,
       );
     }
-    sessionStorage.setItem(ANSWER_KEY, yes ? "yes" : "no");
   };
 
   const button =

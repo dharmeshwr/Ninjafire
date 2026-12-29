@@ -1,21 +1,10 @@
 import { cn } from "@/lib/utils";
-import {
-  adCircus,
-  adFatface,
-  adFell,
-  adGothic,
-  adShadow,
-  adVictorian,
-  adWood,
-} from "@/app/fonts";
+import { adCircus, adFell, adGothic, adShadow, adWood } from "@/app/fonts";
 
 /* Public domain engravings, only their ink is kept (the paper is transparent):
      ring     Finger-Ring Lore, W. Jones, 1877
      bed      Max und Moritz, W. Busch, 1865
-     candle   Pearson Scott Foresman, on Wikimedia Commons
-     cat      Rolled lying, sleeping cat, J. Bernard, on Rawpixel
      fan      The Crocker-Wheeler electric fan, 1892
-     phone    Scan of an old Spanish book plate, on Flickr
      flight   Le Vingtième Siècle: La Vie Électrique, A. Robida, 1890s */
 // The view can be larger than the art, which then leaves room for what moves
 const ART = {
@@ -33,21 +22,6 @@ const ART = {
     view: [0, 0, 960, 632],
     at: "left",
     label: "A large electric fan",
-  },
-  candle: {
-    view: [0, 0, 258, 334],
-    at: "center",
-    label: "A burning candle",
-  },
-  cat: {
-    view: [0, 0, 720, 408],
-    at: "center",
-    label: "A cat curled up asleep",
-  },
-  phone: {
-    view: [0, -30, 546, 810],
-    at: "bottom",
-    label: "A wall telephone with a bell on top",
   },
   flight: {
     view: [0, 0, 899, 655],
@@ -145,21 +119,6 @@ const Breeze = () => (
   </g>
 );
 
-// Around the bell
-const Ringing = () => (
-  <path
-    d="M190 45 125 25M205 5 165-20M385 45 450 25M370 5 410-20"
-    className="ad-ringing"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="10"
-    strokeLinecap="round"
-  />
-);
-
-// Only three ads in a row leave room for more than the main picture
-const EXTRA = "hidden shrink-0 min-[1200px]:block min-[1750px]:hidden";
-
 const GoldAd = () => (
   <div className="ad-reversed flex p-1.5">
     <div className="flex w-full flex-col items-center justify-between gap-2 border border-current px-2 py-3 text-center">
@@ -207,7 +166,7 @@ const SeasonalAd = () => {
   const { art, quote, top, name, text } = seasonalAd();
 
   return (
-    <div className="flex border-[3px] border-current p-1">
+    <div className="hidden border-[3px] border-current p-1 min-[500px]:flex">
       <div className="flex w-full flex-col items-center justify-between border-2 border-dotted border-current px-2 py-2 text-center">
         <p className="text-base leading-5">
           <span className="italic">{quote}</span> — A Customer
@@ -226,18 +185,12 @@ const SeasonalAd = () => {
             </textPath>
           </text>
         </svg>
-        <div className="flex w-full items-end justify-evenly">
-          {art === "bed" && (
-            <Engraving name="candle" className={cn(EXTRA, "w-[12%]")} />
-          )}
-          <Engraving
-            name={art}
-            className={art === "bed" ? "w-full max-w-72" : "h-36"}
-          >
-            {art === "bed" ? <Snores /> : <Breeze />}
-          </Engraving>
-          <Engraving name="cat" className={cn(EXTRA, "w-[23%]")} />
-        </div>
+        <Engraving
+          name={art}
+          className={art === "bed" ? "w-full max-w-72" : "h-36"}
+        >
+          {art === "bed" ? <Snores /> : <Breeze />}
+        </Engraving>
         <p className="mt-1 text-2xl leading-7">{top}</p>
         <p className="text-base leading-5">{text}</p>
       </div>
@@ -245,30 +198,15 @@ const SeasonalAd = () => {
   );
 };
 
-const TelephoneAd = () => (
-  <div className="ad-diamonds hidden flex-col items-center justify-between gap-1 p-1 text-center min-[900px]:flex">
-    <p className={cn(adVictorian.className, "text-2xl leading-8")}>
-      Never Miss the Gossip
-    </p>
-    <Engraving name="phone" className="ad-phone h-44">
-      <Ringing />
-    </Engraving>
-    <p className={cn(adFatface.className, "text-[2.6rem] leading-tight")}>
-      TELEPHONES
-    </p>
-    <p className="text-base leading-5">Hear it all before the neighbours do.</p>
-  </div>
-);
-
 const FlightsAd = () => (
-  <div className="ad-ticket hidden flex-col justify-between min-[900px]:flex min-[1200px]:hidden min-[1750px]:flex">
+  <div className="ad-ticket hidden flex-col justify-between min-[1200px]:flex">
     <p className={cn(adFell.className, "text-center text-2xl leading-7")}>
       Budget Airways
     </p>
     <p
       className={cn(
         adCircus.className,
-        "text-center text-[2.75rem] leading-[3rem]",
+        "text-center text-4xl leading-[3rem] min-[1400px]:text-[2.75rem]",
       )}
     >
       CHEAP FLIGHTS
@@ -276,7 +214,7 @@ const FlightsAd = () => (
     <div className="flex flex-1 items-center justify-center gap-3">
       <Engraving name="flight" className="w-3/5 max-w-72 shrink-0" />
       <div className="text-base leading-6">
-        <p className="leading-5">
+        <p className="hyphens-manual leading-5">
           There by lunch, home by supper. Every ticket includes:
         </p>
         <ul className="mt-2">
@@ -292,15 +230,14 @@ const FlightsAd = () => (
   </div>
 );
 
-// The first two up to 900px, then two rows of two, three from 1200px, four from 1750px
+// Always a single row: one ad, two from 500px, three from 1200px
 export const VintageAds = () => (
   <div
     data-press="ads"
-    className="ink mt-6 grid grid-cols-1 gap-4 hyphens-manual text-balance font-slab min-[500px]:grid-cols-[2fr_3fr] min-[1200px]:grid-cols-[5.5fr_8fr_5.5fr] min-[1750px]:grid-cols-[5.5fr_8fr_5.5fr_8fr]"
+    className="ink mt-6 grid grid-cols-1 gap-4 hyphens-manual text-balance font-slab min-[500px]:grid-cols-[2fr_3fr] min-[1200px]:grid-cols-3"
   >
     <GoldAd />
     <SeasonalAd />
-    <TelephoneAd />
     <FlightsAd />
   </div>
 );
