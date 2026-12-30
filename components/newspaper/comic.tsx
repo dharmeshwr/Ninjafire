@@ -29,7 +29,7 @@ const PANELS = [
 export const Comic = () => (
   <div
     data-press="comic"
-    className="ink grid items-start gap-2 border-t border-black pt-4 font-slab min-[600px]:grid-cols-3 min-[1200px]:grid-cols-[509fr_486fr_499fr_478fr_437fr]"
+    className="ink grid items-start gap-2 pt-4 font-slab min-[600px]:grid-cols-3 min-[1200px]:grid-cols-[509fr_486fr_499fr_478fr_437fr]"
   >
     <div className="min-[1200px]:col-span-full min-[1200px]:flex min-[1200px]:items-baseline min-[1200px]:justify-between">
       <h2 className="sec-heading font-gloucester uppercase">Mutt and Jeff</h2>

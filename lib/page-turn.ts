@@ -15,7 +15,6 @@ export const measurePaper = () => {
 // All CC0
 const SOUNDS = {
   turn: "paper-turn",
-  unfold: "paper-unfold",
   serve: "cup-serve",
   move: "cup-move",
 };
