@@ -4,7 +4,12 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { loadPaperSound, measurePaper, playPaperSound } from "@/lib/page-turn";
+import {
+  loadPaperSound,
+  playPaperSound,
+  skipsTurn,
+  turnPage,
+} from "@/lib/page-turn";
 
 // Scrolls up until the paper fills the window to its bottom, as the new page would
 // show at once where the table is
@@ -23,9 +28,14 @@ const hideTable = async () => {
 // Turns the page like paper where the browser can, otherwise it is a normal link
 export default function TurnLink({
   href,
+  back = false,
   className,
   children,
-}: React.PropsWithChildren<{ href: string; className?: string }>) {
+}: React.PropsWithChildren<{
+  href: string;
+  back?: boolean;
+  className?: string;
+}>) {
   const router = useRouter();
   const pageGone = useRef<(() => void) | null>(null);
 
@@ -37,31 +47,22 @@ export default function TurnLink({
   }, []);
 
   const turn = (e: React.MouseEvent) => {
-    const off = document.documentElement.dataset.off?.split(" ") ?? [];
-    if (
-      off.includes("pageturn") ||
-      !("startViewTransition" in document) ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      e.metaKey ||
-      e.ctrlKey ||
-      e.shiftKey
-    )
-      return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (document.documentElement.dataset.flip === "instant")
+      playPaperSound("turn");
+    if (skipsTurn()) return;
 
     e.preventDefault();
     const start = async () => {
-      await hideTable();
-      measurePaper();
-      const transition = document.startViewTransition(
+      if (!back) await hideTable();
+      await turnPage(
         () =>
           new Promise<void>((resolve) => {
             pageGone.current = resolve;
             router.push(href);
           }),
+        back,
       );
-      transition.updateCallbackDone.catch(() => {});
-      transition.finished.catch(() => {});
-      await transition.ready;
     };
     const started = start();
     playPaperSound("turn", started);

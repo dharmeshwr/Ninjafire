@@ -2,18 +2,34 @@
 
 import { useEffect, useState } from "react";
 
-import { PRESS_FEATURES, PRESS_IDS, PRESS_KEY } from "@/config/press";
+import {
+  choiceKey,
+  PRESS_CHOICES,
+  PRESS_FEATURES,
+  PRESS_IDS,
+  PRESS_KEY,
+  PressChoice,
+} from "@/config/press";
 
 // TEMPORARY: only rendered in development, see app/layout.tsx
 export default function PressSwitcher() {
   const [open, setOpen] = useState(false);
   const [off, setOff] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<Partial<Record<PressChoice, string>>>(
+    {},
+  );
 
   useEffect(() => {
-    setOff(
-      document.documentElement.dataset.off?.split(" ").filter(Boolean) ?? [],
-    );
+    const { off, jump, flip } = document.documentElement.dataset;
+    setOff(off?.split(" ").filter(Boolean) ?? []);
+    setChosen({ jump, flip });
   }, []);
+
+  const choose = (choice: PressChoice, option: string) => {
+    setChosen({ ...chosen, [choice]: option });
+    document.documentElement.dataset[choice] = option;
+    localStorage.setItem(choiceKey(choice), option);
+  };
 
   const update = (next: string[]) => {
     setOff(next);
@@ -25,6 +41,30 @@ export default function PressSwitcher() {
     <div className="fixed bottom-3 right-3 z-[60] flex cursor-auto flex-col items-end gap-2 font-mono text-sm text-[#f3e6c4]">
       {open && (
         <div className="max-h-[65vh] w-64 overflow-y-auto overscroll-contain rounded bg-[#1b130d] p-3 shadow-lg">
+          {(Object.keys(PRESS_CHOICES) as PressChoice[]).map((choice) => (
+            <fieldset key={choice} className="mb-3">
+              <legend className="opacity-60">
+                {PRESS_CHOICES[choice].label}
+              </legend>
+              {Object.entries(PRESS_CHOICES[choice].options).map(
+                ([option, label]) => (
+                  <label
+                    key={option}
+                    className="flex cursor-pointer items-center gap-2 py-1"
+                  >
+                    <input
+                      type="radio"
+                      name={choice}
+                      className="size-4 accent-[#c9a35b]"
+                      checked={chosen[choice] === option}
+                      onChange={() => choose(choice, option)}
+                    />
+                    {label}
+                  </label>
+                ),
+              )}
+            </fieldset>
+          ))}
           <div className="mb-2 flex gap-2">
             <button
               className="flex-1 rounded border border-current py-1"

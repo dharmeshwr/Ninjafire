@@ -3,24 +3,12 @@
 import { useEffect, useState } from "react";
 import { getLetters, Letter, sendLetter } from "@/actions/letters-action";
 
-// Printed until real letters have been approved
-const HOUSE_LETTERS: Letter[] = [
-  {
-    name: "A Semicolon, line 42",
-    text: "Sir, I was left out on Tuesday and nobody noticed until production.",
-  },
-  {
-    name: "The Office Teapot",
-    text: "Sir, I am a teapot. Kindly stop asking me for coffee.",
-  },
-];
-
 export const Letters = () => {
-  const [letters, setLetters] = useState(HOUSE_LETTERS);
+  const [letters, setLetters] = useState<Letter[]>([]);
   const [status, setStatus] = useState<"" | "sending" | "sent" | "failed">("");
 
   useEffect(() => {
-    getLetters().then((printed) => printed.length && setLetters(printed));
+    getLetters().then(setLetters);
   }, []);
 
   const send = async (e: React.FormEvent<HTMLFormElement>) => {

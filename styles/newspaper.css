@@ -1,5 +1,33 @@
 /* Newspaper details, each one can be switched off: see config/press.ts */
 
+/* --- Cursors, on every page printed on paper --- */
+html:has(.sheet) {
+  cursor:
+    url("/cursors/nib.svg") 3 3,
+    auto;
+}
+
+/* :where keeps these weak, so the tea cup can still show a grabbing hand */
+:where(body:has(.sheet)) :is(a, button, .cursor-pointer) {
+  cursor:
+    url("/cursors/hand.svg") 1 23,
+    pointer;
+}
+
+/* Pictures that open something */
+body:has(.sheet) a:has(figure, video) {
+  cursor:
+    url("/cursors/magnifier.svg") 13 14,
+    zoom-in;
+}
+
+.maze-board,
+.maze-board button {
+  cursor:
+    url("/cursors/pencil.svg") 3 33,
+    crosshair;
+}
+
 /* --- Typesetting --- */
 .story-inside {
   display: none;
@@ -19,7 +47,8 @@
 
 /* Creations only. Lines go between text and text, never next to a picture */
 @media (min-width: 800px) {
-  /* Three columns, the picture under the text of the first: see story.tsx */
+  /* Three columns, the picture under the text of the first: see story.tsx. The
+     browser balances them until that script has loaded */
   html:not([data-off~="columns"]) .story-outside {
     display: none;
   }
@@ -28,7 +57,6 @@
     position: relative;
     columns: 3;
     column-gap: 1.75rem;
-    column-fill: auto;
   }
 
   html:not([data-off~="columns"]) .story-inside {
@@ -393,8 +421,114 @@ html:not([data-off~="edges"]) .rough-edges:nth-child(4n) {
   height: 12rem;
 }
 
-body:has(.turn-table) .sheet {
+html[data-jump="scrap"] body:has(.turn-table) .sheet {
   bottom: 12rem;
+}
+
+html:not([data-jump="line"]) .front-page .turn-line,
+html:not([data-jump="corner"]) .turn-corner,
+html:not([data-jump="scrap"]) .turn-table,
+html:not([data-jump="sheet"]) .second-sheet,
+.second-sheet .turn-line {
+  display: none;
+}
+
+/* Each page gets a paper of its own, with some table between them */
+html[data-jump="sheet"] :is(.front-page, .second-sheet) {
+  position: relative;
+}
+
+.second-sheet {
+  margin-top: 3rem;
+}
+
+/* The printed line at the end of a page */
+.turn-line {
+  margin-top: 1rem;
+  padding: 0.75rem 0.5rem 2.5rem;
+  border-top: 4px double black;
+  font:
+    italic 1.5rem/2rem var(--font-slab),
+    serif;
+  text-align: right;
+}
+
+.turn-line-back {
+  padding-bottom: 0;
+  text-align: left;
+}
+
+/* The corner of the paper, folded up. Reaches over the padding of the page to the
+   edge of the paper, and into the empty end of the arts column if there is one */
+.turn-corner {
+  position: relative;
+  height: 10rem;
+  margin-right: -1rem;
+}
+
+@media (min-width: 1550px) {
+  .turn-corner {
+    height: 4rem;
+  }
+}
+
+.corner-fold {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9rem;
+  height: 9rem;
+  filter: drop-shadow(-3px -3px 5px rgb(40 22 8 / 0.45));
+  transition:
+    width 0.3s ease-out,
+    height 0.3s ease-out;
+}
+
+.corner-fold:is(:hover, :focus-visible) {
+  width: 11rem;
+  height: 11rem;
+}
+
+/* The next page in the shade of the fold. The torn edge is the one of the sheet */
+.corner-fold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    135deg,
+    rgb(40 22 8 / 0.6) 50%,
+    rgb(40 22 8 / 0.12) 68%,
+    transparent
+  );
+}
+
+/* The back of the paper, round where it bends */
+.corner-fold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  background:
+    linear-gradient(
+      135deg,
+      rgb(90 60 25 / 0.22),
+      rgb(255 250 235 / 0.5) 32%,
+      rgb(90 60 25 / 0.15) 42%,
+      rgb(60 35 12 / 0.6) 50%
+    ),
+    url("/background/page-body.webp") center / 1100px auto;
+}
+
+.corner-fold > span {
+  position: absolute;
+  top: 70%;
+  left: 70%;
+  font:
+    italic 1.25rem/1 var(--font-slab),
+    serif;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 /* Starts in the empty space beside a heading, and tea-cup.tsx moves it. The
@@ -771,14 +905,14 @@ main:has(.stamp[data-state="stamping"]) {
   }
 }
 
-/* The old page swings away on its left edge, over the new one. The picture is of
-   the whole window, so it is cut to the paper: see lib/page-turn.ts */
+/* The old page moves away over the new one. The picture is of the whole window, so
+   it is cut to the paper: see lib/page-turn.ts */
 ::view-transition-old(root) {
   z-index: 1;
   mix-blend-mode: normal;
   clip-path: inset(0 var(--paper-right) var(--paper-bottom) var(--paper-left));
   transform-origin: var(--paper-left) center;
-  animation: turn-page 900ms cubic-bezier(0.55, 0, 0.7, 0.6) both;
+  animation: none;
 }
 
 ::view-transition-new(root) {
@@ -786,17 +920,106 @@ main:has(.stamp[data-state="stamping"]) {
   animation: none;
 }
 
-/* Turning back: the earlier page swings in again, over the one that was open */
+/* Turning back: the earlier page comes in again, over the one that was open */
 html[data-turn="back"]::view-transition-old(root) {
   z-index: auto;
   clip-path: none;
-  animation: none;
 }
 
 html[data-turn="back"]::view-transition-new(root) {
   z-index: 1;
   clip-path: inset(0 var(--paper-right) var(--paper-bottom) var(--paper-left));
   transform-origin: var(--paper-left) center;
+}
+
+/* Slide: pulled off to the left, and the page under it comes out of its shade */
+html[data-flip="slide"]:not([data-turn])::view-transition-old(root) {
+  animation: slide-page 450ms cubic-bezier(0.5, 0, 0.75, 0.5) both;
+}
+
+html[data-flip="slide"]:not([data-turn])::view-transition-new(root) {
+  animation: shade-page 450ms ease-in both;
+}
+
+html[data-flip="slide"][data-turn="back"]::view-transition-old(root) {
+  animation: shade-page 450ms ease-in reverse both;
+}
+
+html[data-flip="slide"][data-turn="back"]::view-transition-new(root) {
+  animation: slide-page 450ms cubic-bezier(0.5, 0, 0.75, 0.5) reverse both;
+}
+
+@keyframes slide-page {
+  to {
+    transform: translateX(-115%) rotate(-5deg);
+  }
+}
+
+@keyframes shade-page {
+  from {
+    filter: brightness(0.7);
+  }
+}
+
+/* Page curl: lib/page-turn.ts moves the fold. The back of the paper is a real
+   element with a picture of its own, so that it can lie over the two pages */
+.page-curl {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+  view-transition-name: page-curl;
+}
+
+::view-transition-new(page-curl) {
+  animation: none;
+}
+
+/* As large as the paper, and measured from the corner of the window */
+.curl-flap {
+  position: absolute;
+  inset: 0 var(--paper-right) max(var(--paper-bottom), -100vh) var(--paper-left);
+  transform-origin: calc(-1 * var(--paper-left)) 0;
+  background:
+    linear-gradient(rgb(90 60 25 / 0.16), rgb(90 60 25 / 0.16)),
+    url("/background/page-body.webp") center top / 1100px auto;
+  box-shadow: 0 0 40px rgb(0 0 0 / 0.55);
+}
+
+/* Strips along the fold: the round bend, and the shadow on the page below */
+.curl-shade,
+.curl-cast {
+  position: absolute;
+  top: -200vmax;
+  left: 0;
+  width: 260px;
+  height: 400vmax;
+  transform-origin: 0 200vmax;
+  background: linear-gradient(
+    to right,
+    rgb(40 22 8 / 0.6),
+    rgb(40 22 8 / 0.12) 45px,
+    rgb(255 250 235 / 0.4) 100px,
+    transparent
+  );
+}
+
+.curl-shade {
+  left: calc(-1 * var(--paper-left));
+}
+
+.curl-cast {
+  width: 110px;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.45), transparent);
+}
+
+/* Swing: turns on its left edge, like a door */
+html[data-flip="swing"]:not([data-turn])::view-transition-old(root) {
+  animation: turn-page 900ms cubic-bezier(0.55, 0, 0.7, 0.6) both;
+}
+
+html[data-flip="swing"][data-turn="back"]::view-transition-new(root) {
   animation: turn-page 900ms cubic-bezier(0.55, 0, 0.7, 0.6) reverse both;
 }
 

@@ -48,6 +48,7 @@ type FigureProps = {
   halftone: string;
   alt: string;
   width: number;
+  height: number;
   caption: string;
   className?: string;
   imageClassName?: string;
@@ -58,6 +59,7 @@ export const Figure = ({
   halftone,
   alt,
   width,
+  height,
   caption,
   className,
   imageClassName,
@@ -68,7 +70,7 @@ export const Figure = ({
       src={src}
       alt={alt}
       width={width}
-      height={width}
+      height={height}
       className={cn("mix-blend-multiply grayscale", imageClassName)}
     />
     {/* Dots are baked in at print size, resizing them again would smear them */}
@@ -78,7 +80,7 @@ export const Figure = ({
       src={halftone}
       alt={alt}
       width={width}
-      height={width}
+      height={height}
       className={cn("mix-blend-multiply", imageClassName)}
     />
     <figcaption

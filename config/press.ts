@@ -28,12 +28,12 @@ export const PRESS_FEATURES = {
     letters: "Letters to the editor",
     maze: "Maze",
     comic: "Comic strip",
+    github: "Year in code",
   },
   Paper: {
     crease: "Fold crease",
     tea: "Tea ring",
     stamp: "New edition stamp",
-    pageturn: "Page turn",
   },
   Fixes: {
     arrows: "Old stock figures",
@@ -58,5 +58,38 @@ export const PRESS_CSS = PRESS_IDS.map(
 export const PRESS_OFF =
   "rules decks ornaments quotes captions classifieds corrections obituaries";
 
+// Only one of each is on: <html data-jump="line" data-flip="swing">
+export const PRESS_CHOICES = {
+  jump: {
+    label: "Way to page 2",
+    options: {
+      line: "Printed line",
+      corner: "Lifted corner",
+      sheet: "No link, just scroll",
+      scrap: "Torn scrap (old)",
+    },
+  },
+  flip: {
+    label: "Page turn",
+    options: {
+      slide: "Slide away",
+      curl: "Page curl",
+      instant: "None, with sound",
+      silent: "None, silent",
+      swing: "Swing (old)",
+    },
+  },
+};
+export type PressChoice = keyof typeof PRESS_CHOICES;
+
+// What visitors get
+export const PRESS_CHOSEN = { "data-jump": "line", "data-flip": "swing" };
+
+export const choiceKey = (choice: string) => `newspaper-${choice}`;
+
 // Runs before paint, so switched off features never flash
-export const PRESS_SCRIPT = `try{document.documentElement.dataset.off=localStorage.getItem("${PRESS_KEY}")??"${PRESS_OFF}"}catch{}`;
+export const PRESS_SCRIPT = `try{const d=document.documentElement.dataset;d.off=localStorage.getItem("${PRESS_KEY}")??"${PRESS_OFF}";${Object.keys(
+  PRESS_CHOICES,
+)
+  .map((id) => `d.${id}=localStorage.getItem("${choiceKey(id)}")??d.${id};`)
+  .join("")}}catch{}`;

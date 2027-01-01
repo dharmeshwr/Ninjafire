@@ -3,13 +3,8 @@
 Things I Can Add -
 
 - make it better responsive, man is unstoppable can be in middle and the arts section size in the tablet
-- better page transition
-- other pages, page height same
-- stamp and tea cup
-- 3 ads intead of 4
 - underline
 - text in better readable format
-- onhvoer tea color change
 - new edition down for smaller devices
 
 ┌───────────────────────┬─────────────────────────────────────────────────────────────────────┐

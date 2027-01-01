@@ -6,11 +6,12 @@ import { clearQuote, fitQuote } from "./pull-quote";
 
 type StoryProps = React.PropsWithChildren<{
   figure: React.ReactNode;
-  // First words of the story, the picture is anchored right behind them
+  // First words of the story
   lead: React.ReactNode;
 }>;
 
-// Three columns of text, with the picture at the bottom of the first one.
+// Three columns of text, with the picture at the bottom of the first one. A short
+// story leaves no text above it, so the picture fills the first column alone.
 // CSS cannot pin a float to the bottom of a column, so this finds the lowest
 // height that fits all the text and pushes the picture down with a margin. Its
 // shape leaves that margin out, which lets the text run above it.
@@ -25,11 +26,13 @@ export const Story = ({ figure, lead, children }: StoryProps) => {
     const layout = () => {
       clearQuote(text);
       text.style.height = "";
+      text.style.columnFill = "";
       picture.style.marginTop = "";
       // Hidden on small screens, or with the columns switched off
       if (!picture.offsetHeight) return;
 
       const line = parseFloat(getComputedStyle(text).lineHeight);
+      text.style.columnFill = "auto";
       text.style.height = "9999px";
       // The spare pixels are for rounding, without them the picture can miss its
       // column by a fraction and jump to the next one
@@ -69,10 +72,10 @@ export const Story = ({ figure, lead, children }: StoryProps) => {
     <div className="story story-flow mt-4 pr-2 min-[1200px]:text-justify min-[1200px]:leading-8">
       <div className="story-outside">{figure}</div>
       <div ref={textRef} className="lede">
-        {lead}
         <div ref={pictureRef} className="story-inside">
           {figure}
         </div>
+        {lead}
         {children}
       </div>
     </div>

@@ -55,6 +55,7 @@ export default function Section() {
                     halftone="/projects/revord-halftone.webp"
                     alt="The round Revord recording menu"
                     width={250}
+                    height={230}
                     caption="Fig. 1. The Revord dial, by which the whole apparatus is worked."
                     className="figure-circle mr-2 min-[800px]:float-left"
                     imageClassName="shape-circle"
@@ -107,6 +108,7 @@ export default function Section() {
                     halftone="/projects/drapes-halftone.webp"
                     alt="The Drapes UI website with a wobbling ball"
                     width={500}
+                    height={253}
                     caption="Fig. 2. A lively background, caught holding still for our artist."
                     className="mb-5 mr-2 min-[800px]:float-left"
                   />
@@ -146,6 +148,7 @@ export default function Section() {
                   halftone="/projects/binance-halftone.webp"
                   alt="The dashboard with a grid of ads and their prices"
                   width={500}
+                  height={264}
                   caption="Fig. 3. The trading desk, with every price in its place."
                   className="mr-2 min-[800px]:float-left"
                 />
@@ -266,6 +269,16 @@ export default function Section() {
 
         {/* Last, so that the text is under it and can get wet */}
         <TeaOffer />
+      </div>
+      <div className="turn-line ink">
+        <TurnLink href="/2" className="hover:underline">
+          Continued on Page 2 <span aria-hidden="true">☞</span>
+        </TurnLink>
+      </div>
+      <div className="turn-corner">
+        <TurnLink href="/2" className="corner-fold">
+          <span className="ink">Page 2</span>
+        </TurnLink>
       </div>
       <div className="turn-table">
         <TurnLink

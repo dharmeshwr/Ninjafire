@@ -6,17 +6,19 @@ import { Letters } from "@/components/newspaper/letters";
 import { Maze } from "@/components/newspaper/maze";
 import { PullQuote } from "@/components/newspaper/pull-quote";
 import { Story } from "@/components/newspaper/story";
+import TurnLink from "@/components/newspaper/turn-link";
 import { Figure, RunningHead } from "@/components/newspaper/typeset";
+import { YearInCode } from "@/components/newspaper/year-in-code";
 
 export default function Page() {
   return (
     <>
       <Paper />
-      <div className="mx-auto max-w-[1900px] px-4 pb-28 text-black/80">
+      {/* Clipped, so the shade above the crease stays on this page */}
+      <div className="mx-auto max-w-[1900px] overflow-clip px-4 pb-10 text-black/80">
         <RunningHead title="Page 2" />
         <div className="grid grid-cols-1 gap-y-8 py-4 font-slab text-lg min-[1200px]:grid-cols-3 min-[1550px]:text-xl">
-          {/* Spreads the stories out when the maze and the letters are longer */}
-          <div className="ink-each flex flex-col justify-between gap-8 min-[1200px]:col-span-2 min-[1200px]:pr-2">
+          <div className="ink-each flex flex-col gap-8 min-[1200px]:col-span-2 min-[1200px]:pr-2">
             <div>
               <h2 className="sec-heading mb-5 font-gloucester">
                 MORE OF HIS CREATIONS
@@ -43,6 +45,7 @@ export default function Page() {
                       halftone="/projects/raj-travels-halftone.webp"
                       alt="The Raj Travels website with a fort in Rajasthan"
                       width={500}
+                      height={258}
                       caption="Fig. 4. Rajasthan, as seen without leaving home."
                       className="mr-2 min-[800px]:float-left"
                     />
@@ -84,6 +87,7 @@ export default function Page() {
                       halftone="/projects/codeedge-rachana-halftone.webp"
                       alt="The CodeEdge Rachana website with a branching plant"
                       width={500}
+                      height={258}
                       caption="Fig. 5. The front door, with a plant beside it."
                       className="mr-2 min-[800px]:float-left"
                     />
@@ -124,6 +128,7 @@ export default function Page() {
                       halftone="/projects/novablack-halftone.webp"
                       alt="The NovaBlack website with a band of light"
                       width={500}
+                      height={258}
                       caption="Fig. 6. A rainbow, printed in the only ink we had."
                       className="mr-2 min-[800px]:float-left"
                     />
@@ -147,7 +152,14 @@ export default function Page() {
             <Letters />
           </div>
         </div>
+        <div data-press="crease" className="crease" />
         <Comic />
+        <YearInCode />
+        <div className="turn-line turn-line-back ink">
+          <TurnLink href="/" back className="hover:underline">
+            <span aria-hidden="true">☜</span> Back to Page 1
+          </TurnLink>
+        </div>
       </div>
     </>
   );

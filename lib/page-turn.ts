@@ -10,6 +10,112 @@ export const measurePaper = () => {
   style.setProperty("--paper-bottom", `${window.innerHeight - rect.bottom}px`);
 };
 
+// Whether the page just changes, with no paper moving
+export const skipsTurn = () =>
+  ["instant", "silent"].includes(document.documentElement.dataset.flip!) ||
+  !("startViewTransition" in document) ||
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Shows the next page under this one, or the earlier page over it when going back.
+// Resolves when the paper starts to move
+export const turnPage = async (
+  show: () => void | Promise<void>,
+  back: boolean,
+) => {
+  const root = document.documentElement;
+  if (back) root.dataset.turn = "back";
+  else measurePaper();
+
+  let curl: HTMLElement | undefined;
+  const transition = document.startViewTransition(async () => {
+    await show();
+    // Turning back moves the page that just came in, not the one that was open
+    if (back) measurePaper();
+    if (root.dataset.flip === "curl") curl = addCurl();
+  });
+  transition.updateCallbackDone.catch(() => {});
+  transition.finished
+    .catch(() => {})
+    .finally(() => {
+      delete root.dataset.turn;
+      curl?.remove();
+    });
+  await transition.ready;
+  if (curl) playCurl(curl, back);
+};
+
+// The back of the folded paper. See "Page curl" in newspaper.css
+const addCurl = () => {
+  const curl = document.createElement("div");
+  curl.className = "page-curl";
+  curl.ariaHidden = "true";
+  curl.innerHTML =
+    '<i class="curl-cast"></i><div class="curl-flap"><i class="curl-shade"></i></div>';
+  document.body.append(curl);
+  return curl;
+};
+
+// Folds the page along a slanted line that moves from its bottom right corner to
+// the top left one of the window. The paper past the line is cut off, and its
+// mirror image is drawn on the other side of the line, as the back of the paper
+const playCurl = (curl: HTMLElement, back: boolean) => {
+  const angle = 0.35;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const { innerWidth: width, innerHeight: height } = window;
+  const paper = document.documentElement.style;
+  const left = parseFloat(paper.getPropertyValue("--paper-left"));
+  const right = width - parseFloat(paper.getPropertyValue("--paper-right"));
+  const far = 4 * (width + height);
+
+  // The half of the window before (-1) or past (1) the line
+  const half = (line: number, side: 1 | -1, offset = 0) => {
+    const corners = [
+      [0, 1],
+      [0, -1],
+      [side, -1],
+      [side, 1],
+    ].map(([across, along]) => {
+      const x = (line + across * far) * cos - along * far * sin - offset;
+      const y = (line + across * far) * sin + along * far * cos;
+      return `${x}px ${y}px`;
+    });
+    return `polygon(${corners.join(",")})`;
+  };
+  const mirror = `matrix(${1 - 2 * cos * cos}, ${-2 * sin * cos}, ${-2 * sin * cos}, ${1 - 2 * sin * sin}, 0, 0)`;
+
+  const lines = [right * cos + height * sin, 0];
+  const timing: KeyframeAnimationOptions = {
+    duration: 800,
+    easing: "cubic-bezier(0.45, 0, 0.4, 1)",
+    direction: back ? "reverse" : "normal",
+    fill: "both",
+  };
+
+  document.documentElement.animate(
+    lines.map((line) => ({ clipPath: half(line, -1) })),
+    {
+      ...timing,
+      pseudoElement: `::view-transition-${back ? "new" : "old"}(root)`,
+    },
+  );
+  curl.querySelector(".curl-flap")!.animate(
+    lines.map((line) => ({
+      transform: `translate(${2 * line * cos}px, ${2 * line * sin}px) ${mirror}`,
+      clipPath: half(line, 1, left),
+    })),
+    timing,
+  );
+  curl.querySelectorAll("i").forEach((shadow) =>
+    shadow.animate(
+      lines.map((line) => ({
+        transform: `rotate(${angle}rad) translateX(${line}px)`,
+      })),
+      timing,
+    ),
+  );
+};
+
 // The paper is cut from "Newspaper" by IENBA, freesound.org/s/658422, and the cup
 // from "cup_01" and "cup_02" by Nightflame, freesound.org/s/368614 and 368613.
 // All CC0

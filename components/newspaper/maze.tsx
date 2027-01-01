@@ -172,7 +172,7 @@ export const Maze = () => {
         />
         Start
       </div>
-      <div ref={board} className="relative my-2 aspect-square">
+      <div ref={board} className="maze-board relative my-2 aspect-square">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           fill="none"
@@ -197,7 +197,7 @@ export const Maze = () => {
             scrolling under a finger, not the whole maze */}
         <button
           aria-label="Your place in the maze. Move with the arrow keys"
-          className="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-full active:cursor-grabbing"
+          className="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full"
           style={{
             left: `${(((head % SIZE) + 0.5) / SIZE) * 100}%`,
             top: `${((Math.floor(head / SIZE) + 0.5) / SIZE) * 100}%`,

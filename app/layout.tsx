@@ -8,7 +8,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Provider } from "jotai";
 import { ThemeProvider } from "next-themes";
 
-import { PRESS_CSS, PRESS_OFF, PRESS_SCRIPT } from "@/config/press";
+import {
+  PRESS_CHOSEN,
+  PRESS_CSS,
+  PRESS_OFF,
+  PRESS_SCRIPT,
+} from "@/config/press";
 import { metaData } from "@/config/site";
 import { cn } from "@/lib/utils";
 import DevToolsDetector from "@/components/ui/devtools-ascii";
@@ -71,6 +76,7 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
     <html
       lang="en"
       data-off={PRESS_OFF}
+      {...PRESS_CHOSEN}
       suppressHydrationWarning
       className={cn(
         fontMono.variable,
